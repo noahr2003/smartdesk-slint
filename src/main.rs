@@ -25,7 +25,7 @@ impl DrawingContext {
             .with_anti_alias(true)
             .with_line_join(femtovg::LineJoin::Round)
             .with_stencil_strokes(false)
-            .with_line_width(20.0)
+            .with_line_width(10.0)
             .with_line_cap(femtovg::LineCap::Round);
 
         let window_size = window.size();
