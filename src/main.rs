@@ -63,7 +63,7 @@ impl DrawingContext {
         } else {
             path.move_to(self.prev_touch_info.x, self.prev_touch_info.y);
             path.line_to(touch_info.x, touch_info.y);
-            
+
             self.canvas.stroke_path(&path, &self.paint);
         }
 
@@ -76,10 +76,12 @@ impl DrawingContext {
 }
 
 fn main() {
-    slint::BackendSelector::new()
-        .require_opengl_es()
-        .select()
-        .expect("Unable to create Slint backend with OpenGL ES renderer");
+    if cfg!(not(target_os = "linux")) {
+        slint::BackendSelector::new()
+            .require_opengl_es()
+            .select()
+            .expect("Unable to create Slint backend with OpenGL ES renderer");
+    }
 
     let app = App::new().unwrap();
     let mut drawing_context = None;
