@@ -1,0 +1,54 @@
+import {
+    ScrollView,
+    Button,
+    CheckBox,
+    SpinBox,
+    Slider,
+    GroupBox,
+    LineEdit,
+    StandardListView,
+    ComboBox,
+    HorizontalBox,
+    VerticalBox,
+    GridBox,
+    TabWidget,
+    TextEdit,
+} from "std-widgets.slint";
+
+// TouchInfo struct exported to Rust
+export struct TouchInfo {
+    pressed: bool,
+    x: float,
+    y: float,
+}
+
+export component App inherits Window {
+    title: "Smartdesk";
+    out property <TouchInfo> touch_info: { pressed: touch.pressed, x: touch.mouse-x / 1phx, y: touch.mouse-y / 1phx };
+    in property <image> canvas_image;
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        height: 10%;
+        background: #1b1b1f9d;
+        VerticalBox {
+            y: 0;
+            alignment: center;
+            spacing: 15px;
+
+            Text {
+                text: "Taskbar";
+                wrap: word-wrap;
+                font-size: 23px;
+                horizontal-alignment: center;
+            }
+        }
+    }
+
+    touch := TouchArea { }
+
+    Image {
+        source: canvas_image;
+    }
+}
