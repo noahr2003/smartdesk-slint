@@ -29,6 +29,10 @@ export component App inherits Window {
 
     background: #2d2d2d;
 
+    Image {
+        source: canvas_image;
+    }
+
     Rectangle {
         x: 0;
         y: 0;
@@ -51,7 +55,5 @@ export component App inherits Window {
 
     touch := TouchArea { }
 
-    Image {
-        source: canvas_image;
-    }
+    
 }
