@@ -2,16 +2,16 @@
 target = "aarch64-unknown-linux-gnu"
 
 [target.aarch64-unknown-linux-gnu]
-linker = "~/buildroot-2025.11.2/output/host/bin/aarch64-none-linux-gnu-gcc"
-ar = "~/buildroot-2025.11.2/output/host/bin/aarch64-none-linux-gnu-ar"
+linker = "${HOME}/buildroot-2025.11.2/output/host/bin/aarch64-none-linux-gnu-gcc"
+ar = "${HOME}/buildroot-2025.11.2/output/host/bin/aarch64-none-linux-gnu-ar"
 
 rustflags = [
-  "-C", "link-arg=--sysroot=~/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot"
+  "-C", "link-arg=--sysroot=${HOME}/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot"
 ]
 
 [env]
-PKG_CONFIG = "~/buildroot-2025.11.2/output/host/bin/pkg-config"
-PKG_CONFIG_PATH = "~/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot/usr/lib/pkgconfig"
-PKG_CONFIG_LIBDIR = "~/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot/usr/lib/pkgconfig"
-PKG_CONFIG_SYSROOT_DIR = "~/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot"
+PKG_CONFIG = "${HOME}/buildroot-2025.11.2/output/host/bin/pkg-config"
+PKG_CONFIG_PATH = "${HOME}/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot/usr/lib/pkgconfig"
+PKG_CONFIG_LIBDIR = "${HOME}/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot/usr/lib/pkgconfig"
+PKG_CONFIG_SYSROOT_DIR = "${HOME}/buildroot-2025.11.2/output/host/aarch64-buildroot-linux-gnu/sysroot"
 PKG_CONFIG_ALLOW_CROSS = "1"
