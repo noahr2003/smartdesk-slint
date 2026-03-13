@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use std::ffi::c_void;
 
 use femtovg::{Canvas, Color, Paint, Path, renderer::OpenGl};
@@ -17,7 +18,7 @@ struct DrawingContext {
 }
 
 impl DrawingContext {
-    fn new<F>(get_proc_address: F, window: &Window) -> Self
+    fn new<F>(get_proc_address: F, width: u32, height: u32, window: &Window) -> Self
     where
         F: Fn(&std::ffi::CStr) -> *const c_void,
     {
@@ -28,16 +29,19 @@ impl DrawingContext {
             .with_line_width(10.0)
             .with_line_cap(femtovg::LineCap::Round);
 
-        let window_size = window.size();
-
         let renderer = unsafe { OpenGl::new_from_function_cstr(&get_proc_address).unwrap() };
         let gl = unsafe { glow::Context::from_loader_function_cstr(&get_proc_address) };
 
-        let framebuffer = Framebuffer::new(gl, window_size.width as i32, window_size.height as i32);
+        let framebuffer = Framebuffer::new(gl, width as i32, height as i32);
 
         let mut canvas = Canvas::new(renderer).unwrap();
 
-        canvas.set_size(window_size.width, window_size.height, window.scale_factor());
+        // canvas uses screen position regardless of framebuffer dimensions/position
+        canvas.set_size(
+            window.size().width,
+            window.size().height,
+            window.scale_factor(),
+        );
 
         Self {
             canvas,
@@ -49,7 +53,6 @@ impl DrawingContext {
 
     fn render(&mut self, app: &App) {
         let touch_info = app.get_touch_info();
-
         if !touch_info.pressed {
             self.prev_touch_info = touch_info;
             return;
@@ -93,17 +96,14 @@ fn main() {
                 let slint::GraphicsAPI::NativeOpenGL { get_proc_address } = graphics_api else {
                     panic!("graphics api should be opengl");
                 };
-                let context = DrawingContext::new(get_proc_address, app_handle.window());
+                let width = app_handle.get_requested_texture_width() as u32;
+                let height = app_handle.get_requested_texture_height() as u32;
+                let context =
+                    DrawingContext::new(get_proc_address, width, height, app_handle.window());
                 let canvas_image = unsafe {
                     BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(
                         context.framebuffer.color.0,
-                        (
-                            (context.framebuffer.width as f32 / app_handle.window().scale_factor())
-                                as u32,
-                            (context.framebuffer.height as f32 / app_handle.window().scale_factor())
-                                as u32,
-                        )
-                            .into(),
+                        (width, height).into(),
                     )
                     .origin(slint::BorrowedOpenGLTextureOrigin::BottomLeft)
                     .build()
