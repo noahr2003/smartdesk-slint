@@ -12,8 +12,8 @@ slint = { version = "1.15.1" }
 
 [target.'cfg(target_os="linux")'.dependencies]
 slint = { version = "1.15.1", default-features = false, features = [
-    "backend-linuxkms",
-    "renderer-femtovg",
+    "backend-winit-wayland",
+    "renderer-skia",
     "compat-1-2",
 ] }
 
