@@ -98,6 +98,8 @@ fn main() {
                 };
                 let width = app_handle.get_requested_texture_width() as u32;
                 let height = app_handle.get_requested_texture_height() as u32;
+                println!("Setting up rendering: width = {width}, height = {height}");
+
                 let context =
                     DrawingContext::new(get_proc_address, width, height, app_handle.window());
                 let canvas_image = unsafe {
