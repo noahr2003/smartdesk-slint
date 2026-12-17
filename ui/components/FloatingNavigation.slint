@@ -1,0 +1,66 @@
+import { AccountState, AppState, AppTab, MessageDispatch, UiPalette } from "../state.slint";
+
+component NavItem inherits Rectangle {
+    in property <AppTab> tab;
+    in property <string> label;
+    in property <image> icon;
+    callback clicked();
+    property <color> foreground: AppState.tab == tab ? UiPalette.bottom-foreground : UiPalette.bottom-muted;
+    width: 82px;
+    height: 61px;
+    background: AppState.tab == tab ? UiPalette.active : transparent;
+
+    VerticalLayout {
+        spacing: 4px;
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 20px;
+                height: 20px;
+                colorize: root.foreground;
+            }
+        }
+        Text {
+            text: root.label;
+            font-size: 12px;
+            color: root.foreground;
+            horizontal-alignment: center;
+        }
+    }
+    TouchArea {
+        enabled: AppState.nav-visible;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component FloatingNavigation inherits Rectangle {
+    width: 192px;
+    height: 78px;
+    background: UiPalette.panel.with_alpha(92%);
+    border-width: 1px;
+    border-color: UiPalette.panel-border;
+    drop-shadow-offset-y: 10px;
+    drop-shadow-blur: 26px;
+    drop-shadow-color: #00000035;
+
+    FlexboxLayout {
+        spacing: 8px;
+        padding: 8px;
+        flex-direction: row;
+        alignment: center;
+        NavItem {
+            tab: AppTab.home;
+            label: AccountState.signed-in ? "Home" : "Sign in";
+            icon: AccountState.signed-in ? @image-url("../../assets/icons/house.svg") : @image-url("../../assets/icons/user-round.svg");
+            clicked => { MessageDispatch.select-tab(AppTab.home); }
+        }
+        NavItem {
+            tab: AppTab.board;
+            label: "Board";
+            icon: @image-url("../../assets/icons/notebook-pen.svg");
+            clicked => { MessageDispatch.select-tab(AppTab.board); }
+        }
+    }
+}

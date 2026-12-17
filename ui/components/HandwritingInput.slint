@@ -1,0 +1,80 @@
+import { TextButton } from "@material";
+import { HandwritingState, HandwritingStatus, PointerPhase, UiPalette } from "../state.slint";
+
+export component HandwritingInput inherits VerticalLayout {
+    in property <string> label;
+    in property <HandwritingState> input;
+    callback pointer(PointerPhase, int, float, float);
+    callback clear();
+    spacing: 4px;
+
+    HorizontalLayout {
+        Text {
+            text: root.label;
+            font-size: 14px;
+            font-weight: 600;
+            color: UiPalette.bottom-foreground;
+            vertical-alignment: center;
+        }
+        Rectangle { horizontal-stretch: 1; }
+        TextButton {
+            text: "Clear";
+            enabled: root.input.ink != "" || root.input.text != "";
+            clicked => { root.clear(); }
+        }
+    }
+
+    Rectangle {
+        min-height: 80px;
+        preferred-height: 98px;
+        border-width: 1px;
+        border-color: UiPalette.panel-border;
+        background: UiPalette.bottom;
+        clip: true;
+
+        Text {
+            text: root.input.text == "" ? "Write here" : root.input.text;
+            visible: root.input.ink == "";
+            color: root.input.text == "" ? UiPalette.bottom-muted : UiPalette.bottom-foreground;
+            font-size: root.input.text == "" ? 14px : 22px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Path {
+            commands: root.input.ink;
+            viewbox-width: self.width / 1px;
+            viewbox-height: self.height / 1px;
+            fit: fill;
+            stroke: UiPalette.bottom-foreground;
+            stroke-width: 3px;
+            stroke-line-cap: round;
+            stroke-line-join: round;
+        }
+        TouchArea {
+            property <float> ink-x: clamp(self.mouse-x, 0px, self.width) / 1px;
+            property <float> ink-y: clamp(self.mouse-y, 0px, self.height) / 1px;
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                    root.pointer(PointerPhase.down, event.touch-finger-id, self.ink-x, self.ink-y);
+                } else if event.kind == PointerEventKind.move && self.pressed {
+                    root.pointer(PointerPhase.move, event.touch-finger-id, self.ink-x, self.ink-y);
+                } else if event.kind == PointerEventKind.up && event.button == PointerEventButton.left {
+                    root.pointer(PointerPhase.up, event.touch-finger-id, self.ink-x, self.ink-y);
+                } else if event.kind == PointerEventKind.cancel {
+                    root.pointer(PointerPhase.cancel, event.touch-finger-id, self.ink-x, self.ink-y);
+                }
+            }
+        }
+    }
+
+    Text {
+        height: 18px;
+        text: root.input.status == HandwritingStatus.recognizing ? "Recognizing handwriting…"
+            : root.input.status == HandwritingStatus.no-text ? "No text recognized. Try writing again."
+            : root.input.status == HandwritingStatus.unavailable ? "Handwriting recognition is unavailable."
+            : "";
+        font-size: 12px;
+        color: UiPalette.bottom-muted;
+    }
+}

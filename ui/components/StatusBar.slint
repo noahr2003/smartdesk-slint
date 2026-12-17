@@ -1,0 +1,48 @@
+import { AppState, MessageDispatch, UiMetrics, UiPalette } from "../state.slint";
+import { DarkModeSwitch } from "DarkModeSwitch.slint";
+
+export component StatusBar inherits Rectangle {
+    height: UiMetrics.status-height;
+    background: UiPalette.top;
+
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        spacing: 8px;
+        alignment: space-between;
+        HorizontalLayout {
+            spacing: 8px;
+            Text { text: AppState.time-label; color: UiPalette.top-foreground; font-size: 12px; vertical-alignment: center; }
+            Text { text: "/"; color: UiPalette.top-foreground.with-alpha(35%); font-size: 12px; vertical-alignment: center; }
+            Text { text: AppState.date-label; color: UiPalette.top-foreground.with-alpha(80%); font-size: 12px; vertical-alignment: center; }
+        }
+
+        Image {
+            source: @image-url("../../assets/smartdesk-mark.svg");
+            width: 25px;
+            height: 25px;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            cross-axis-alignment: center;
+            Text { text: AppState.battery-label; color: UiPalette.top-foreground; font-size: 12px; vertical-alignment: center; }
+            Rectangle {
+                width: 27px;
+                height: 16px;
+                background: transparent;
+                border-width: 1px;
+                border-color: UiPalette.top-foreground.with-alpha(60%);
+                Rectangle {
+                    x: 2px;
+                    y: 2px;
+                    width: (parent.width - 4px) * AppState.battery-level;
+                    height: parent.height - 4px;
+                    background: UiPalette.top-foreground;
+                }
+            }
+            DarkModeSwitch { dark: AppState.dark; toggled => { MessageDispatch.toggle-theme(); } }
+        }
+    }
+}

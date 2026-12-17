@@ -1,0 +1,14 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Types
+
+A type is what a property, a function or callback argument, or a return value can have:
+the primitive and numeric types, strings, colors and brushes,
+images, arrays, and the structs and enums you declare.
+
+Element types like Rectangle, TouchArea, or Timer are not property types:
+they are instantiated in the element tree and documented in the Elements section.
+
+© 2026 SixtyFPS GmbH

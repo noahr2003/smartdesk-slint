@@ -1,0 +1,57 @@
+import { AppState, MessageDispatch, PointerPhase, UiPalette } from "../state.slint";
+
+export component BoardSurface inherits Rectangle {
+    in property <image> canvas-image;
+    out property <int> texture-width: self.width / 1phx;
+    out property <int> texture-height: self.height / 1phx;
+    background: UiPalette.canvas;
+    clip: true;
+
+    image := Image {
+        source: root.canvas-image;
+        image-fit: fill;
+        width: parent.width;
+        height: parent.height;
+    }
+
+    if AppState.eraser-preview.diameter > 0 : Path {
+        width: AppState.eraser-preview.diameter * 1phx;
+        height: self.width;
+        x: AppState.eraser-preview.x * 1phx - self.width / 2;
+        y: AppState.eraser-preview.y * 1phx - self.height / 2;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        commands: "M 0 50 A 50 50 0 1 0 100 50 A 50 50 0 1 0 0 50 Z";
+        fill: #8080801f;
+        stroke: #404040e6;
+        stroke-width: 1.5px;
+    }
+
+    pinch := ScaleRotateGestureHandler {
+        width: parent.width; height: parent.height;
+        started => { MessageDispatch.pinch-start(self.center.x / 1phx, self.center.y / 1phx); }
+        updated => { MessageDispatch.pinch-update(self.scale, self.center.x / 1phx, self.center.y / 1phx); }
+        ended => { MessageDispatch.pinch-end(); }
+        cancelled => { MessageDispatch.pinch-end(); }
+        touch := TouchArea {
+            width: parent.width;
+            height: parent.height;
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                    MessageDispatch.pointer(PointerPhase.down, event.touch-finger-id, self.mouse-x / 1phx, self.mouse-y / 1phx);
+                } else if event.kind == PointerEventKind.move {
+                    MessageDispatch.pointer(PointerPhase.move, event.touch-finger-id, self.mouse-x / 1phx, self.mouse-y / 1phx);
+                } else if event.kind == PointerEventKind.up && event.button == PointerEventButton.left {
+                    MessageDispatch.pointer(PointerPhase.up, event.touch-finger-id, self.mouse-x / 1phx, self.mouse-y / 1phx);
+                } else if event.kind == PointerEventKind.cancel {
+                    MessageDispatch.pointer(PointerPhase.cancel, event.touch-finger-id, self.mouse-x / 1phx, self.mouse-y / 1phx);
+                }
+            }
+            double-clicked => { MessageDispatch.open-view(self.mouse-x / 1phx, self.mouse-y / 1phx); }
+            scroll-event(event) => {
+                MessageDispatch.wheel(event.delta-y / 1phx, self.mouse-x / 1phx, self.mouse-y / 1phx);
+                return EventResult.accept;
+            }
+        }
+    }
+}

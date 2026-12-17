@@ -1,0 +1,389 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+TextInput
+
+The TextInput is a lower-level item that shows text and allows entering text.
+You should probably not use this directly, but instead use the LineEdit or TextEdit component.
+
+When not part of a layout, its width and height defaults to 100% of the parent element.
+
+The TextInput does not scroll automatically when the cursor is outside of the visible area.
+This is the responsibility of the enclosing widget to ensure using the cursor-position-changed callback.
+
+Example
+Section titled “Example”
+
+export component Example inherits Window {
+
+width: 270px;
+
+height: 40px;
+
+Rectangle {
+
+clip: true;
+
+TextInput {
+
+text: "Edit me";
+
+width: max(parent.width, self.preferred-width);
+
+vertical-alignment: center;
+
+private property <length> margin: 1rem;
+
+cursor-position-changed(cursor-position) => {
+
+if cursor-position.x + self.x < margin {
+
+self.x = - cursor-position.x + margin;
+
+} else if cursor-position.x + self.x > parent.width - margin - self.text-cursor-width {
+
+self.x = parent.width - cursor-position.x - margin - self.text-cursor-width;
+
+}
+
+}
+
+}
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+text
+Section titled “text”
+
+string(in-out)default: ""
+
+The text rendered and editable by the user.
+
+font-family
+Section titled “font-family”
+
+stringdefault: ""
+
+The name of the font family selected for rendering the text.
+
+font-size
+Section titled “font-size”
+
+lengthdefault: 0px
+
+The font size of the text.
+
+font-italic
+Section titled “font-italic”
+
+booldefault: false
+
+Whether or not the font face should be drawn italicized or not.
+
+font-weight
+Section titled “font-weight”
+
+intdefault: 0
+
+The weight of the font. The values range from 100 (lightest) to 900 (thickest). 400 is the normal weight.
+
+color
+Section titled “color”
+
+brushdefault: depends on the style
+
+The color of the text.
+
+selection-foreground-color
+Section titled “selection-foreground-color”
+
+colordefault: a transparent color
+
+The foreground color of the selection.
+
+selection-background-color
+Section titled “selection-background-color”
+
+colordefault: a transparent color
+
+The background color of the selection.
+
+horizontal-alignment
+Section titled “horizontal-alignment”
+
+enum TextHorizontalAlignmentdefault: the first enum value
+
+The horizontal alignment of the text.
+
+TextHorizontalAlignment
+
+This enum describes the different types of alignment of text along the horizontal axis of a Text or StyledText element.
+
+start: The text will be aligned with the start edge of the containing box. This could be left or right depending on the direction of the text.
+
+end: The text will be aligned with the end edge of the containing box. This could be left or right depending on the direction of the text.
+
+left: The text will be aligned with the left edge of the containing box.
+
+center: The text will be horizontally centered within the containing box.
+
+right: The text will be aligned to the right of the containing box.
+
+vertical-alignment
+Section titled “vertical-alignment”
+
+enum TextVerticalAlignmentdefault: the first enum value
+
+The vertical alignment of the text.
+
+TextVerticalAlignment
+
+This enum describes the different types of alignment of text along the vertical axis of a Text or StyledText element.
+
+top: The text will be aligned to the top of the containing box.
+
+center: The text will be vertically centered within the containing box.
+
+bottom: The text will be aligned to the bottom of the containing box.
+
+wrap
+Section titled “wrap”
+
+enum TextWrapdefault: no-wrap
+
+The way the text input wraps. Only makes sense when single-line is false.
+
+TextWrap
+
+This enum describes the how the text wraps if it is too wide to fit in the width of a Text or StyledText element.
+
+no-wrap: The text won’t wrap, but instead will overflow.
+
+word-wrap: The text will be wrapped at word boundaries if possible, or at any location for very long words.
+
+char-wrap: The text will be wrapped at any character. Currently only supported by the Qt and Software renderers.
+
+letter-spacing
+Section titled “letter-spacing”
+
+lengthdefault: 0
+
+The letter spacing allows changing the spacing between the glyphs. A positive value increases the spacing and a negative value decreases the distance.
+
+line-height-factor
+Section titled “line-height-factor”
+
+floatdefault: 1
+
+The line height as a unitless factor (or a percentage: 150% equals 1.5) applied to
+the font’s natural line height (ascent + descent + line gap). The default of 1 keeps
+the natural line height; larger values spread the lines apart, smaller values pull them
+together, and 0 collapses them onto each other. Negative or non-numeric values behave
+like 1. Unlike CSS line-height, the factor is relative to the natural line height,
+not the font size, and keyword or length values aren’t supported.
+
+page-height
+Section titled “page-height”
+
+lengthdefault: 0px
+
+The height of the page used to compute how much to scroll when the user presses page up or page down.
+
+text-cursor-width
+Section titled “text-cursor-width”
+
+lengthdefault: provided at run-time by the selected widget style
+
+The width of the text cursor.
+
+input-type
+Section titled “input-type”
+
+enum InputTypedefault: text
+
+Use this to configure TextInput for editing special input, such as password fields.
+
+InputType
+
+This enum is used to define the type of the input field.
+
+text: The default value. This will render all characters normally
+
+password: This will render all characters with a character that defaults to ”*”
+
+number: This will only accept and render number characters (0-9)
+
+decimal: This will accept and render characters if it’s valid part of a decimal, using the decimal separator of the current locale
+
+search: This identifies the input field as a search box. Characters are rendered normally, but assistive technologies are informed that the field is used for searching or filtering content.
+
+input-method-hints
+Section titled “input-method-hints”
+
+struct InputMethodHintsdefault: a struct with all default values
+
+Hints for the platform’s input method (such as a soft keyboard), for example to configure auto-capitalization.
+The input method may take these hints into account, but might also ignore them.
+
+InputMethodHints
+
+This structure holds the hints that a TextInput gives to the platform’s input method
+(e.g. a soft keyboard) about the expected input.
+The input method may take these hints into account, but might also ignore them.
+
+capitalization (CapitalizationMode): The auto-capitalization behavior that the input method should apply. Defaults to sentences.
+
+auto-correct (bool): Hint that the input method may automatically correct spelling mistakes as the user types. Defaults to true.
+
+auto-complete (bool): Hint that the input method may offer auto-completion suggestions for the entered text. Defaults to true.
+
+has-focus
+Section titled “has-focus”
+
+bool(out)
+
+TextInput sets this to true when it’s focused. Only then it receives KeyEvents.
+
+Callbacks
+Section titled “Callbacks”
+
+accepted()
+Section titled “accepted()”
+
+Invoked when the enter key is pressed.
+
+edited()
+Section titled “edited()”
+
+Invoked when the text has changed because the user modified it.
+
+cursor-position-changed(position: Point)
+Section titled “cursor-position-changed(position: Point)”
+
+The cursor was moved to the new (x, y) position described by the Point argument.
+
+key-pressed(event: KeyEvent) -> EventResult
+Section titled “key-pressed(event: KeyEvent) -> EventResult”
+
+Invoked when a key is pressed, the argument is a KeyEvent struct. Use this callback to
+handle keys before TextInput does. Return accept to indicate that you’ve handled the event, or return
+reject to let TextInput handle it.
+
+key-released(event: KeyEvent) -> EventResult
+Section titled “key-released(event: KeyEvent) -> EventResult”
+
+Invoked when a key is released, the argument is a KeyEvent struct. Use this callback to
+handle keys before TextInput does. Return accept to indicate that you’ve handled the event, or return
+reject to let TextInput handle it.
+
+single-line
+Section titled “single-line”
+
+booldefault: true
+
+When set to true, the text is always rendered as a single line, regardless of new line separators in the text.
+
+read-only
+Section titled “read-only”
+
+booldefault: false
+
+When set to true, text editing via keyboard and mouse is disabled but selecting text is still enabled as well as editing text programmatically.
+
+font-metrics
+Section titled “font-metrics”
+
+struct FontMetrics(out)
+
+The design metrics of the font scaled to the font pixel size used by the element.
+
+FontMetrics
+
+A structure to hold metrics of a font for a specified pixel size.
+
+ascent (length): The distance between the baseline and the top of the tallest glyph in the font.
+
+descent (length): The distance between the baseline and the bottom of the tallest glyph in the font. This is usually negative.
+
+x-height (length): The distance between the baseline and the horizontal midpoint of the tallest glyph in the font, or zero if not specified by the font.
+
+cap-height (length): The distance between the baseline and the top of a regular upper-case glyph in the font, or zero if not specified by the font.
+
+Functions
+Section titled “Functions”
+
+set-selection-offsets(anchor: int, focus: int)
+Section titled “set-selection-offsets(anchor: int, focus: int)”
+
+Selects the text between two UTF-8 offsets.
+anchor is the end of the selection that stays put and focus the end the cursor moves to,
+so focus may precede anchor to select backwards.
+Pass the same value for both to place the text cursor at that offset without selecting anything.
+
+select-all()
+Section titled “select-all()”
+
+Selects all text.
+
+clear-selection()
+Section titled “clear-selection()”
+
+Clears the selection.
+
+cut()
+Section titled “cut()”
+
+Copies the selected text to the clipboard and removes it from the editable area.
+
+copy()
+Section titled “copy()”
+
+Copies the selected text to the clipboard.
+
+paste()
+Section titled “paste()”
+
+Pastes the text content of the clipboard at the cursor position.
+
+undo()
+Section titled “undo()”
+
+Undoes the last text operation.
+
+redo()
+Section titled “redo()”
+
+Redoes the last undone text operation.
+
+focus()
+Section titled “focus()”
+
+Call this function to focus the text input and make it receive future keyboard events.
+
+clear-focus()
+Section titled “clear-focus()”
+
+Call this function to remove keyboard focus from this TextInput if it currently has the focus. See also FocusHandling.
+
+Accessibility
+Section titled “Accessibility”
+
+By default, TextInput elements have the following accessibility properties set:
+
+accessible-role: text-input;
+
+accessible-value: text;
+
+accessible-enabled: enabled;
+
+accessible-read-only: read-only;
+
+© 2026 SixtyFPS GmbH

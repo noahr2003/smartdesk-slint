@@ -1,0 +1,31 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Slint Language Specification
+
+Purpose
+Section titled “Purpose”
+
+This document is the normative reference for the .slint markup language:
+what the Slint Compiler accepts, and the behavior the compiled result exhibits at runtime.
+It defines what a .slint source file is, how its parts fit together, and what constraints implementations and users have to honor.
+
+The Reference describes the individual elements, properties, and types that make up the Slint API surface.
+This specification describes the surrounding language itself.
+
+Conventions
+Section titled “Conventions”
+
+Normative Wording
+Section titled “Normative Wording”
+
+The key words shall, should, may, and must are to be interpreted following ISO/IEC Directives Part 2.
+Other prose is informative.
+
+Code Examples
+Section titled “Code Examples”
+
+Code examples are formatted as slint fenced code blocks and are informative unless explicitly stated otherwise.
+
+© 2026 SixtyFPS GmbH

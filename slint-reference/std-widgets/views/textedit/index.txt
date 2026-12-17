@@ -1,0 +1,289 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+TextEdit
+
+import { TextEdit, VerticalBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 200px;
+
+VerticalBox {
+
+TextEdit {
+
+font-size: 14px;
+
+text: "Lorem ipsum dolor sit amet,\n consectetur adipisici elit";
+
+}
+
+}
+
+}
+
+slint
+
+Similar to LineEdit, but can be used to enter several lines of text
+
+Properties
+Section titled “Properties”
+
+font-size
+Section titled “font-size”
+
+lengthdefault: 0px
+
+The size of the font of the input text.
+
+font-family
+Section titled “font-family”
+
+stringdefault: ""
+
+The name of the font family selected for rendering the text.
+
+font-italic
+Section titled “font-italic”
+
+booldefault: false
+
+The italic state of the font of the input text
+
+text
+Section titled “text”
+
+string(in-out)default: ""
+
+The text being edited
+
+TextEdit {
+
+text: "Initial text";
+
+}
+
+slint
+
+has-focus
+Section titled “has-focus”
+
+bool(out)
+
+Set to true when the widget currently has the focus.
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+When false, nothing can be entered.
+
+input-method-hints
+Section titled “input-method-hints”
+
+struct InputMethodHintsdefault: a struct with all default values
+
+Hints for the platform’s input method (such as a soft keyboard), for example to configure auto-capitalization.
+The input method may take these hints into account, but might also ignore them.
+
+TextEdit {
+
+input-method-hints: { capitalization: CapitalizationMode.words };
+
+}
+
+slint
+
+InputMethodHints
+
+This structure holds the hints that a TextInput gives to the platform’s input method
+(e.g. a soft keyboard) about the expected input.
+The input method may take these hints into account, but might also ignore them.
+
+capitalization (CapitalizationMode): The auto-capitalization behavior that the input method should apply. Defaults to sentences.
+
+auto-correct (bool): Hint that the input method may automatically correct spelling mistakes as the user types. Defaults to true.
+
+auto-complete (bool): Hint that the input method may offer auto-completion suggestions for the entered text. Defaults to true.
+
+read-only
+Section titled “read-only”
+
+booldefault: false
+
+When set to true, text editing via keyboard and mouse is disabled but selecting text is still enabled as well as editing text programmatically.
+
+wrap
+Section titled “wrap”
+
+enum TextWrapdefault: the first enum value
+
+The way the text wraps (default: word-wrap).
+
+TextWrap
+
+This enum describes the how the text wraps if it is too wide to fit in the width of a Text or StyledText element.
+
+no-wrap: The text won’t wrap, but instead will overflow.
+
+word-wrap: The text will be wrapped at word boundaries if possible, or at any location for very long words.
+
+char-wrap: The text will be wrapped at any character. Currently only supported by the Qt and Software renderers.
+
+horizontal-alignment
+Section titled “horizontal-alignment”
+
+enum TextHorizontalAlignmentdefault: the first enum value
+
+The horizontal alignment of the text.
+
+TextHorizontalAlignment
+
+This enum describes the different types of alignment of text along the horizontal axis of a Text or StyledText element.
+
+start: The text will be aligned with the start edge of the containing box. This could be left or right depending on the direction of the text.
+
+end: The text will be aligned with the end edge of the containing box. This could be left or right depending on the direction of the text.
+
+left: The text will be aligned with the left edge of the containing box.
+
+center: The text will be horizontally centered within the containing box.
+
+right: The text will be aligned to the right of the containing box.
+
+placeholder-text
+Section titled “placeholder-text”
+
+string(in)default: ""
+
+A placeholder text being shown when there is no text in the edit field.
+
+content-width
+Section titled “content-width”
+
+length(in-out)default: 0px
+
+The width of the scrollable content of the text edit.
+This property was formerly known as viewport-width, which is still available as a deprecated alias.
+
+content-height
+Section titled “content-height”
+
+length(in-out)default: 0px
+
+The height of the scrollable content of the text edit.
+This property was formerly known as viewport-height, which is still available as a deprecated alias.
+
+content-x
+Section titled “content-x”
+
+length(in-out)default: 0px
+
+The x position of the scrollable content relative to the text edit. This is usually a negative value.
+This property was formerly known as viewport-x, which is still available as a deprecated alias.
+
+content-y
+Section titled “content-y”
+
+length(in-out)default: 0px
+
+The y position of the scrollable content relative to the text edit. This is usually a negative value.
+This property was formerly known as viewport-y, which is still available as a deprecated alias.
+
+visible-width
+Section titled “visible-width”
+
+length(out)
+
+The width of the visible area of the text edit (not including the scrollbar)
+
+visible-height
+Section titled “visible-height”
+
+length(out)
+
+The height of the visible area of the text edit (not including the scrollbar)
+
+Functions
+Section titled “Functions”
+
+focus()
+Section titled “focus()”
+
+Call this function to focus the TextEdit and make it receive future keyboard events.
+
+clear-focus()
+Section titled “clear-focus()”
+
+Call this function to remove keyboard focus from this TextEdit if it currently has the focus. See also focus handling.
+
+set-selection-offsets(anchor: int, focus: int)
+Section titled “set-selection-offsets(anchor: int, focus: int)”
+
+Selects the text between two UTF-8 offsets: anchor is the end of the selection that stays put and focus the end the cursor moves to, so focus may precede anchor to select backwards. Pass the same value for both to place the text cursor at that offset without selecting anything.
+
+select-all()
+Section titled “select-all()”
+
+Selects all text.
+
+clear-selection()
+Section titled “clear-selection()”
+
+Clears the selection. This function takes effect regardless of the read-only and enabled properties.
+
+copy()
+Section titled “copy()”
+
+Copies the selected text to the clipboard.
+
+cut()
+Section titled “cut()”
+
+Copies the selected text to the clipboard and removes it from the editable area. This function takes effect regardless of the read-only and enabled properties.
+
+paste()
+Section titled “paste()”
+
+Pastes the text content of the clipboard at the cursor position. This function takes effect regardless of the read-only and enabled properties.
+
+Callbacks
+Section titled “Callbacks”
+
+edited(string)
+Section titled “edited(string)”
+
+Emitted when the text has changed because the user modified it
+
+TextEdit {
+
+edited(text) => {
+
+debug("Edited: ", text);
+
+}
+
+}
+
+slint
+
+key-pressed(KeyEvent) -> EventResult
+Section titled “key-pressed(KeyEvent) -> EventResult”
+
+Invoked when a key is pressed, the argument is a KeyEvent struct. Use this callback to
+handle keys before TextEdit does. Return accept to indicate that you’ve handled the event, or return
+reject to let TextEdit handle it.
+
+key-released(KeyEvent) -> EventResult
+Section titled “key-released(KeyEvent) -> EventResult”
+
+Invoked when a key is released, the argument is a KeyEvent struct. Use this callback to
+handle keys before TextEdit does. Return accept to indicate that you’ve handled the event, or return
+reject to let TextEdit handle it.
+
+© 2026 SixtyFPS GmbH

@@ -1,0 +1,140 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+TimePickerPopup
+
+Use the timer picker to select the time, in either 24-hour or 12-hour mode (AM/PM).
+
+import { TimePickerPopup, Button } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 400px;
+
+height: 600px;
+
+time-picker-button := Button {
+
+text: @tr("Open TimePicker");
+
+clicked => {
+
+time-picker.show();
+
+}
+
+}
+
+time-picker := TimePickerPopup {
+
+x: (root.width - self.width) / 2;
+
+y: (root.height - self.height ) / 2;
+
+width: 360px;
+
+height: 524px;
+
+canceled => {
+
+time-picker.close();
+
+}
+
+accepted(time) => {
+
+debug(time);
+
+time-picker.close();
+
+}
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+use-24-hour-format
+Section titled “use-24-hour-format”
+
+booldefault: system default
+
+If set to true 24 hours are displayed otherwise it is displayed in AM/PM mode. (default: system default, if cannot be determined then true)
+
+title
+Section titled “title”
+
+stringdefault: ""
+
+The text that is displayed at the top of the picker.
+
+time
+Section titled “time”
+
+struct Timedefault: a struct with all default values
+
+Set the initial displayed time.
+
+TimePickerPopup {
+
+time: { hour: 12, minute: 24 };
+
+}
+
+slint
+
+Time
+
+Defines a time with hours, minutes, and seconds.
+
+hour(int): The hour value (range from 0 to 23).
+
+minute(int): The minute value (range from 0 to 59).
+
+second(int): The second value (range from 0 to 59).
+
+Callbacks
+Section titled “Callbacks”
+
+canceled()
+Section titled “canceled()”
+
+The cancel button was clicked.
+
+time-picker := TimePickerPopup {
+
+canceled() => {
+
+time-picker.close();
+
+}
+
+}
+
+slint
+
+accepted(Time)
+Section titled “accepted(Time)”
+
+The ok button was clicked.
+
+time-picker := TimePickerPopup {
+
+accepted(time) => {
+
+debug("Selected time: ", time);
+
+time-picker.close();
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

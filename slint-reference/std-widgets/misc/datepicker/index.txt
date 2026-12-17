@@ -1,0 +1,129 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+DatePickerPopup
+
+Use a date picker to let the user select a date.
+
+import { DatePickerPopup, Button } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 400px;
+
+height: 600px;
+
+date-picker-button := Button {
+
+text: @tr("Open Date Picker");
+
+clicked => {
+
+date-picker.show();
+
+}
+
+}
+
+date-picker := DatePickerPopup {
+
+x: (root.width - self.width) / 2;
+
+y: (root.height - self.height ) / 2;
+
+close-policy: PopupClosePolicy.no-auto-close;
+
+accepted(date) => {
+
+date-picker.close();
+
+}
+
+canceled => {
+
+date-picker.close();
+
+}
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+title
+Section titled “title”
+
+stringdefault: ""
+
+The text that is displayed at the top of the picker.
+
+date
+Section titled “date”
+
+struct Datedefault: a struct with all default values
+
+Set the initial displayed date.
+
+DatePickerPopup {
+
+date: { year: 2024, month: 11 };
+
+}
+
+slint
+
+Date
+
+Defines a date with day, month, and year.
+
+day(int): The day value (range from 1 to 31).
+
+month(int): The month value (range from 1 to 12).
+
+year(int): The year value.
+
+Callbacks
+Section titled “Callbacks”
+
+canceled()
+Section titled “canceled()”
+
+Invoked when the cancel button is clicked.
+
+date-picker := DatePickerPopup {
+
+canceled() => {
+
+date-picker.close();
+
+}
+
+}
+
+slint
+
+accepted(Date)
+Section titled “accepted(Date)”
+
+Invoked when the ok button is clicked.
+
+date-picker := DatePickerPopup {
+
+accepted(date) => {
+
+debug("Selected date: ", date);
+
+date-picker.close();
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

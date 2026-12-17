@@ -1,0 +1,219 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+GridLayout
+
+GridLayout places elements on a grid.
+
+GridLayout covers its entire surface with cells. Cells are not aligned.
+The elements constituting the cells will be stretched inside their allocated
+space, unless their size constraints—like, e.g., min-height or
+max-width—work against this.
+
+// This example uses the `Row` element
+
+export component Foo inherits Window {
+
+width: 200px;
+
+height: 200px;
+
+GridLayout {
+
+spacing: 5px;
+
+Row {
+
+Rectangle { background: red; }
+
+Rectangle { background: blue; }
+
+}
+
+Row {
+
+Rectangle { background: yellow; }
+
+Rectangle { background: green; }
+
+}
+
+}
+
+}
+
+slint
+
+// This example uses the `col` and `row` properties
+
+export component Foo inherits Window {
+
+width: 200px;
+
+height: 150px;
+
+GridLayout {
+
+Rectangle { background: red; }
+
+Rectangle { background: blue; }
+
+Rectangle { background: yellow; row: 1; }
+
+Rectangle { background: green; }
+
+Rectangle { background: black; col: 2; row: 0; }
+
+}
+
+}
+
+slint
+
+Spacing Properties
+Section titled “Spacing Properties”
+
+spacing
+Section titled “spacing”
+
+lengthdefault: 0px
+
+The distance between the elements in the layout. This single value is applied to both horizontal and vertical spacing.
+
+To target specific axis with different values use the following properties:
+
+spacing-horizontal
+Section titled “spacing-horizontal”
+
+lengthdefault: 0px
+
+spacing-vertical
+Section titled “spacing-vertical”
+
+lengthdefault: 0px
+
+Padding Properties
+Section titled “Padding Properties”
+
+padding
+Section titled “padding”
+
+lengthdefault: 0px
+
+The padding around the grid structure as a whole. This single value is applied to all sides.
+
+To target specific sides with different values use the following properties:
+
+padding-left
+Section titled “padding-left”
+
+lengthdefault: 0px
+
+padding-right
+Section titled “padding-right”
+
+lengthdefault: 0px
+
+padding-top
+Section titled “padding-top”
+
+lengthdefault: 0px
+
+padding-bottom
+Section titled “padding-bottom”
+
+lengthdefault: 0px
+
+Cell elements
+Section titled “Cell elements”
+
+Cell elements inside a GridLayout obtain the following new properties. Any bindings to these properties must be compile-time constants:
+
+row
+Section titled “row”
+
+intdefault: auto
+
+The index of the element’s row within the grid. Setting this property resets the element’s column to zero, unless explicitly set.
+
+col
+Section titled “col”
+
+intdefault: auto
+
+The index of the element’s column within the grid. Set this property to override the sequential column assignment (e.g., to skip a column).
+
+rowspan
+Section titled “rowspan”
+
+intdefault: 1
+
+The number of rows this element should span.
+
+colspan
+Section titled “colspan”
+
+intdefault: 1
+
+The number of columns this element should span.
+
+To implicitly sequentially assign row indices—just like with col—wrap cell elements in Row elements.
+
+The following example creates a 2-by-2 grid with Row elements, omitting one cell:
+
+import { Button } from "std-widgets.slint";
+
+export component Foo inherits Window {
+
+width: 200px;
+
+height: 100px;
+
+GridLayout {
+
+Row { // children implicitly on row 0
+
+Button { col: 1; text: "Top Right"; } // implicit column after this would be 2
+
+}
+
+Row { // children implicitly on row 1
+
+Button { text: "Bottom Left"; } // implicitly in column 0...
+
+Button { text: "Bottom Right"; } // ...and 1
+
+}
+
+}
+
+}
+
+slint
+
+The following example creates the same grid using the row property. Row indices must be taken care of manually:
+
+import { Button } from "std-widgets.slint";
+
+export component Foo inherits Window {
+
+width: 200px;
+
+height: 100px;
+
+GridLayout {
+
+Button { row: 0; col: 1; text: "Top Right"; } // `row: 0;` could even be left out at the start
+
+Button { row: 1; text: "Bottom Left"; } // new row, implicitly resets column to 0
+
+Button { text: "Bottom Right"; } // same row, sequentially assigned column 1
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

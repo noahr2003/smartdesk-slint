@@ -4,16 +4,22 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-femtovg = "0.20.4"
-glow = "0.16.0"
+chrono = "0.4"
+femtovg = "0.28.0"
+glow = "0.18.0"
+ocrs = { version = "0.14", default-features = false, features = ["onnx"] }
+rten = { version = "0.28", default-features = false }
+rten-imageproc = "0.28.0"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "png-format"] }
+
 
 [target.'cfg(not(target_os="linux"))'.dependencies]
-slint = { version = "1.15.1" }
+slint = { version = "1.18.1" }
 
 [target.'cfg(target_os="linux")'.dependencies]
-slint = { version = "1.15.1", default-features = false, features = [
-    "backend-winit-wayland",
-#    "backend-linuxkms",
+slint = { version = "1.18.1", default-features = false, features = [
+#    "backend-winit-wayland",
+    "backend-linuxkms",
     "renderer-femtovg",
 #    "renderer-skia",
     "compat-1-2",

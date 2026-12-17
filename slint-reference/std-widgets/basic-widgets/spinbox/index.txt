@@ -1,0 +1,152 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+SpinBox
+
+import { SpinBox, VerticalBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 50px;
+
+VerticalBox {
+
+alignment: center;
+
+SpinBox {
+
+value: 42;
+
+}
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+You can’t interact with the spinbox if enabled is false.
+
+has-focus
+Section titled “has-focus”
+
+bool(out)
+
+Set to true when the spinbox currently has the focus.
+
+value
+Section titled “value”
+
+int(in-out)default: 0
+
+The value. Defaults to the minimum.
+
+SpinBox {
+
+value: 50;
+
+}
+
+slint
+
+minimum
+Section titled “minimum”
+
+intdefault: 0
+
+The minimum value.
+
+SpinBox {
+
+minimum: 10;
+
+value: 11;
+
+}
+
+slint
+
+maximum
+Section titled “maximum”
+
+intdefault: 100
+
+The maximum value.
+
+SpinBox {
+
+maximum: 10;
+
+value: 9;
+
+}
+
+slint
+
+read-only
+Section titled “read-only”
+
+booldefault: false
+
+If true, the user can’t modify the value.
+
+step-size
+Section titled “step-size”
+
+intdefault: 1
+
+The size that is used on increment or decrement of value.
+
+horizontal-alignment
+Section titled “horizontal-alignment”
+
+enum TextHorizontalAlignmentdefault: left
+
+The horizontal alignment of the text.
+
+TextHorizontalAlignment
+
+This enum describes the different types of alignment of text along the horizontal axis of a Text or StyledText element.
+
+start: The text will be aligned with the start edge of the containing box. This could be left or right depending on the direction of the text.
+
+end: The text will be aligned with the end edge of the containing box. This could be left or right depending on the direction of the text.
+
+left: The text will be aligned with the left edge of the containing box.
+
+center: The text will be horizontally centered within the containing box.
+
+right: The text will be aligned to the right of the containing box.
+
+Callbacks
+Section titled “Callbacks”
+
+edited(int)
+Section titled “edited(int)”
+
+Emitted when the value has changed because the user modified it
+
+SpinBox {
+
+edited(value) => {
+
+debug("New value: ", value);
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

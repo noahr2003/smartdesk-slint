@@ -1,0 +1,40 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Overview
+
+import { Palette, HorizontalBox } from "std-widgets.slint";
+
+export component MyCustomWidget {
+
+in property <string> text <=> label.text;
+
+Rectangle {
+
+background: Palette.control-background;
+
+HorizontalBox {
+
+label := Text {
+
+color: Palette.control-foreground;
+
+}
+
+}
+
+}
+
+}
+
+slint
+
+Slint provides a series of built-in widgets that can be imported from "std-widgets.slint".
+
+The widget appearance depends on the selected style.
+See Selecting a Widget Style for details how to select the style and how to use the Palette and StyleMetrics properties. If no style is selected, fluent is the default on all platforms.
+
+All widgets support all properties common to builtin elements.
+
+© 2026 SixtyFPS GmbH

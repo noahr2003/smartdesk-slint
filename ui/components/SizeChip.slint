@@ -1,0 +1,42 @@
+import { AppState, BoardTool, StrokeSize, UiPalette } from "../state.slint";
+
+export component SizeChip inherits Rectangle {
+    in property <StrokeSize> index;
+    in property <float> mm;
+    property <length> dot-diameter: AppState.tool == BoardTool.eraser
+        ? (root.mm * 0.7 < 12 ? 12px : root.mm * 0.7 * 1px)
+        : (root.mm * 3.2 < 12 ? 12px : root.mm * 3.2 * 1px);
+    callback clicked();
+    callback double-clicked();
+    width: 48px;
+    height: 40px;
+    border-radius: 14px;
+    background: AppState.size-index == index ? UiPalette.chip-active : UiPalette.chip;
+    border-width: 1px;
+    border-color: AppState.size-index == index ? UiPalette.active-border : UiPalette.chip-border;
+
+    if AppState.tool == BoardTool.pen || AppState.tool == BoardTool.arrow : Rectangle {
+        width: 24px;
+        height: (root.mm * 7 + 4) * 1px;
+        border-radius: self.height / 2;
+        background: AppState.selected-color;
+        border-width: 1px;
+        border-color: #00000055;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+    if AppState.tool == BoardTool.highlighter || AppState.tool == BoardTool.eraser : Rectangle {
+        width: root.dot-diameter;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: AppState.tool == BoardTool.eraser ? #ffffffdd : AppState.selected-color;
+        border-width: 1px;
+        border-color: #00000044;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+    TouchArea {
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+    }
+}

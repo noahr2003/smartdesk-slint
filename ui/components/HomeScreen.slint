@@ -1,0 +1,71 @@
+import { FilledButton } from "@material";
+import { AccountState, CredentialField, MessageDispatch, UiPalette } from "../state.slint";
+import { HandwritingInput } from "HandwritingInput.slint";
+
+export component HomeScreen inherits Rectangle {
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 16px;
+        padding-right: 16px;
+
+        VerticalLayout {
+            alignment: center;
+            padding-bottom: min(100px, max(0px, self.height - card-content.min-height));
+            preferred-width: 460px;
+
+            Rectangle {
+                background: UiPalette.panel;
+                border-color: UiPalette.panel-border;
+                border-width: 1px;
+
+                card-content := VerticalLayout {
+                    padding: 24px;
+                    spacing: 12px;
+
+                    Text {
+                        text: AccountState.signed-in ? "Home" : "Sign in";
+                        font-size: 26px;
+                        font-weight: 600;
+                        color: UiPalette.bottom-foreground;
+                    }
+
+                    if AccountState.signed-in : Text {
+                        text: AccountState.session-username;
+                        color: UiPalette.bottom-muted;
+                        font-size: 16px;
+                        overflow: elide;
+                    }
+
+                    if !AccountState.signed-in : HandwritingInput {
+                        label: "Username";
+                        input: AccountState.username;
+                        pointer(phase, id, x, y) => { MessageDispatch.credential-pointer(CredentialField.username, phase, id, x, y); }
+                        clear => { MessageDispatch.clear-credential(CredentialField.username); }
+                    }
+
+                    if !AccountState.signed-in : HandwritingInput {
+                        label: "Password";
+                        input: AccountState.password;
+                        pointer(phase, id, x, y) => { MessageDispatch.credential-pointer(CredentialField.password, phase, id, x, y); }
+                        clear => { MessageDispatch.clear-credential(CredentialField.password); }
+                    }
+
+                    HorizontalLayout {
+                        alignment: end;
+                        FilledButton {
+                            text: AccountState.signed-in ? "Sign out" : "Sign in";
+                            enabled: AccountState.signed-in || AccountState.can-sign-in;
+                            clicked => {
+                                if AccountState.signed-in {
+                                    MessageDispatch.sign-out();
+                                } else {
+                                    MessageDispatch.sign-in();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

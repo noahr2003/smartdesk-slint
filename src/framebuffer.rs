@@ -7,11 +7,11 @@ pub struct Framebuffer {
     pub depth_stencil: glow::Renderbuffer,
     pub width: i32,
     pub height: i32,
-    pub gl: glow::Context,
+    pub gl: Box<glow::Context>,
 }
 
 impl Framebuffer {
-    pub fn new(gl: glow::Context, width: i32, height: i32) -> Self {
+    pub fn new(gl: Box<glow::Context>, width: i32, height: i32) -> Self {
         unsafe {
             let fbo = gl.create_framebuffer().expect("create framebuffer");
             gl.bind_framebuffer(glow::FRAMEBUFFER, Some(fbo));

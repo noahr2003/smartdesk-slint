@@ -1,0 +1,371 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Image
+
+Image {
+
+source: @image-url("mini-banner.png");
+
+}
+
+slint
+
+Use the Image element to display an
+image.
+
+Properties
+Section titled “Properties”
+
+colorize
+Section titled “colorize”
+
+brushdefault: a transparent brush
+
+When set, the image is used as an alpha mask and is drawn in the given color (or with the gradient).
+
+Image {
+
+source: @image-url("slint-logo-simple-dark.png");
+
+colorize: darkorange;
+
+}
+
+slint
+
+source
+Section titled “source”
+
+imagedefault: the empty image
+
+The image to draw, created with
+@image-url()
+or set by the application: by default no image, drawing
+nothing.
+
+Access an image’s source dimension using its source.width and
+source.height properties.
+
+export component Example inherits Window {
+
+in property <image> some_image: @image-url("images/logo.png");
+
+out property <int> image-width: some_image.width;
+
+out property <int> image-height: some_image.height;
+
+}
+
+slint
+
+image-fit
+Section titled “image-fit”
+
+enum ImageFitdefault: `contain` when the `Image` element is part of a layout, `fill` otherwise
+
+Image {
+
+width: 200px; height: 50px;
+
+source: @image-url("mini-banner.png");
+
+image-fit: fill;
+
+}
+
+slint
+
+Image {
+
+width: 250px; height: 40px;
+
+source: @image-url("mini-banner.png");
+
+image-fit: contain;
+
+}
+
+slint
+
+Image {
+
+width: 250px; height: 250px;
+
+source: @image-url("mini-banner.png");
+
+image-fit: cover;
+
+}
+
+slint
+
+Image {
+
+width: 400px; height: 400px;
+
+source: @image-url("mini-banner.png");
+
+image-fit: preserve;
+
+}
+
+slint
+
+ImageFit
+
+This enum defines how the source image or path shall fit into an Image or Path element.
+
+fill: Scales and stretches the source to fit the width and height of the element.
+
+contain: The source is scaled to fit into the element’s dimensions while preserving the aspect ratio.
+
+cover: The source is scaled to cover the element’s dimensions while preserving the aspect ratio. If the aspect ratios don’t match, the source will be clipped to fit.
+
+preserve: Preserves the size of the source in logical pixels. The source will still be scaled by the scale factor that applies to all elements in the window. Any extra space will be left blank.
+
+image-rendering
+Section titled “image-rendering”
+
+enum ImageRenderingdefault: smooth
+
+Image {
+
+width: 800px;
+
+source: @image-url("mini-banner.png");
+
+image-rendering: smooth;
+
+}
+
+slint
+
+Image {
+
+width: 800px;
+
+source: @image-url("mini-banner.png");
+
+image-rendering: pixelated;
+
+}
+
+slint
+
+ImageRendering
+
+This enum specifies how the source image will be scaled.
+
+smooth: The image is scaled with a linear interpolation algorithm.
+
+pixelated: The image is scaled with the nearest neighbor algorithm.
+
+horizontal-alignment
+Section titled “horizontal-alignment”
+
+enum ImageHorizontalAlignmentdefault: center
+
+The horizontal alignment of the image within the element.
+
+ImageHorizontalAlignment
+
+This enum specifies the horizontal alignment of the source image.
+
+center: Aligns the source image at the center of the Image element.
+
+left: Aligns the source image at the left of the Image element.
+
+right: Aligns the source image at the right of the Image element.
+
+vertical-alignment
+Section titled “vertical-alignment”
+
+enum ImageVerticalAlignmentdefault: center
+
+The vertical alignment of the image within the element.
+
+ImageVerticalAlignment
+
+This enum specifies the vertical alignment of the source image.
+
+center: Aligns the source image at the center of the Image element.
+
+top: Aligns the source image at the top of the Image element.
+
+bottom: Aligns the source image at the bottom of the Image element.
+
+Image Tiling
+Section titled “Image Tiling”
+
+horizontal-tiling
+Section titled “horizontal-tiling”
+
+enum ImageTilingdefault: none
+
+How the image is tiled horizontally.
+
+ImageTiling
+
+This enum specifies how the source image will be tiled.
+
+none: The source image will not be tiled.
+
+repeat: The source image will be repeated to fill the Image element.
+
+round: The source image will be repeated and scaled to fill the Image element, ensuring an integer number of repetitions.
+
+vertical-tiling
+Section titled “vertical-tiling”
+
+enum ImageTilingdefault: none
+
+Image {
+
+width: 400px;
+
+height: 400px;
+
+source: @image-url("slint-logo.png");
+
+horizontal-tiling: repeat;
+
+}
+
+slint
+
+Image {
+
+width: 400px;
+
+height: 400px;
+
+source: @image-url("slint-logo.png");
+
+horizontal-tiling: round;
+
+}
+
+slint
+
+Image {
+
+width: 400px;
+
+height: 400px;
+
+source: @image-url("slint-logo.png");
+
+vertical-tiling: repeat;
+
+}
+
+slint
+
+Image {
+
+width: 400px;
+
+height: 400px;
+
+source: @image-url("slint-logo.png");
+
+vertical-tiling: round;
+
+}
+
+slint
+
+Image {
+
+width: 400px;
+
+height: 400px;
+
+source: @image-url("slint-logo.png");
+
+vertical-tiling: round;
+
+horizontal-tiling: round;
+
+}
+
+slint
+
+ImageTiling
+
+This enum specifies how the source image will be tiled.
+
+none: The source image will not be tiled.
+
+repeat: The source image will be repeated to fill the Image element.
+
+round: The source image will be repeated and scaled to fill the Image element, ensuring an integer number of repetitions.
+
+Source Clip
+Section titled “Source Clip”
+
+source-clip-x
+Section titled “source-clip-x”
+
+intdefault: 0
+
+source-clip-y
+Section titled “source-clip-y”
+
+intdefault: 0
+
+source-clip-width
+Section titled “source-clip-width”
+
+intdefault: source.width - source.clip-x
+
+source-clip-height
+Section titled “source-clip-height”
+
+intdefault: source.height - source.clip-y
+
+Properties in source image coordinates that define the region of the source image that is rendered.
+By default the entire source image is visible:
+
+Accessibility
+Section titled “Accessibility”
+
+Alternative text
+Section titled “Alternative text”
+
+Consider giving an alternative text description of your image by setting the accessible-label property:
+
+Image {
+
+width: 100px;
+
+height: 100px;
+
+source: @image-url("slint-logo.png");
+
+accessible-label: "Slint logo";
+
+}
+
+slint
+
+Filtering out images for users of assistive technologies
+Section titled “Filtering out images for users of assistive technologies”
+
+By default, images have the accessible-role property set to image.
+If your image is purely decorative and doesn’t convey any information,
+consider removing it from the accessibility tree:
+
+Image {
+
+source: @image-url("mini-banner.png");
+
+accessible-role: none;
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

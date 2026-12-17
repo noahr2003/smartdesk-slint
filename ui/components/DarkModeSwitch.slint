@@ -1,0 +1,31 @@
+import { UiPalette } from "../state.slint";
+
+export component DarkModeSwitch inherits Rectangle {
+    in property <bool> dark;
+    callback toggled();
+    width: 52px;
+    height: 30px;
+    border-radius: self.height / 2;
+    background: UiPalette.top-button;
+    border-width: 1px;
+    border-color: #ffffff33;
+
+    thumb := Rectangle {
+        x: root.dark ? parent.width - self.width - 3px : 3px;
+        y: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: self.width / 2;
+        background: UiPalette.top-foreground;
+        animate x { duration: 180ms; }
+        Image {
+            source: root.dark ? @image-url("../../assets/icons/moon.svg") : @image-url("../../assets/icons/sun.svg");
+            width: 15px;
+            height: 15px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            colorize: UiPalette.top;
+        }
+    }
+    TouchArea { clicked => { root.toggled(); } }
+}

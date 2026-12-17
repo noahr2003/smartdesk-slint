@@ -1,131 +1,179 @@
-#![allow(dead_code)]
-use std::ffi::c_void;
+mod canvas;
+mod effect;
+mod framebuffer;
+mod handwriting;
+mod message;
+mod model;
+mod ocr;
+mod runtime;
+mod util;
 
-use femtovg::{Canvas, Color, Paint, Path, renderer::OpenGl};
-use slint::{BorrowedOpenGLTextureBuilder, Window};
+use std::{cell::RefCell, rc::Rc, sync::mpsc};
 
-use crate::framebuffer::Framebuffer;
+use message::Message;
+use model::Model;
+use slint::{ComponentHandle, Model as SlintModel};
+use util::*;
+
+use crate::runtime::bind_dispatch;
 
 slint::include_modules!();
 
-mod framebuffer;
-
-struct DrawingContext {
-    canvas: Canvas<OpenGl>,
-    paint: Paint,
-    prev_touch_info: TouchInfo,
-    framebuffer: Framebuffer,
-}
-
-impl DrawingContext {
-    fn new<F>(get_proc_address: F, width: u32, height: u32, window: &Window) -> Self
-    where
-        F: Fn(&std::ffi::CStr) -> *const c_void,
+fn view(app: &App, model: &Model) {
+    let state = app.global::<AppState>();
+    state.set_tab(tab_to_ui(model.tab));
+    state.set_tool(tool_to_ui(model.tool));
+    state.set_color_index(model.color_index);
+    state.set_size_index(size_to_ui(model.size_index));
+    let sizes = model.active_sizes();
+    state.set_size_small(sizes[0]);
+    state.set_size_medium(sizes[1]);
+    state.set_size_large(sizes[2]);
+    state.set_size_editor_open(model.size_editor.is_some());
+    if let Some(index) = model.size_editor {
+        let (min, max) = model.size_limits();
+        state.set_size_editor_fraction((sizes[index] - min) / (max - min));
+        state.set_size_editor_label(format!("{:.2} mm", sizes[index]).into());
+        state.set_size_min_label(format!("{min:.1} mm").into());
+        state.set_size_max_label(format!("{max:.1} mm").into());
+    }
+    state.set_dark(model.dark);
+    state.set_finger_mode(model.finger_mode);
+    let (pointer, diameter) = model.eraser_preview().unwrap_or_default();
+    state.set_eraser_preview(EraserPreview {
+        x: pointer.x,
+        y: pointer.y,
+        diameter,
+    });
+    state.set_nav_visible(model.nav_visible);
+    state.set_picker_open(model.picker_open);
+    state.set_can_undo(model.board.can_undo());
+    state.set_can_redo(model.board.can_redo());
+    let colors = model
+        .colors()
+        .iter()
+        .copied()
+        .map(ui_color)
+        .collect::<Vec<_>>();
+    let existing_colors = state.get_colors();
+    if existing_colors.row_count() != colors.len()
+        || colors
+            .iter()
+            .enumerate()
+            .any(|(index, color)| existing_colors.row_data(index) != Some(*color))
     {
-        let paint = Paint::color(Color::white())
-            .with_anti_alias(true)
-            .with_line_join(femtovg::LineJoin::Round)
-            .with_stencil_strokes(false)
-            .with_line_width(10.0)
-            .with_line_cap(femtovg::LineCap::Round);
-
-        let renderer = unsafe { OpenGl::new_from_function_cstr(&get_proc_address).unwrap() };
-        let gl = unsafe { glow::Context::from_loader_function_cstr(&get_proc_address) };
-
-        let framebuffer = Framebuffer::new(gl, width as i32, height as i32);
-
-        let mut canvas = Canvas::new(renderer).unwrap();
-
-        // canvas uses screen position regardless of framebuffer dimensions/position
-        canvas.set_size(
-            window.size().width,
-            window.size().height,
-            window.scale_factor(),
-        );
-
-        Self {
-            canvas,
-            paint,
-            prev_touch_info: TouchInfo::default(),
-            framebuffer,
-        }
+        state.set_colors(slint::ModelRc::new(slint::VecModel::from(colors)));
     }
+    state.set_selected_color(ui_color(
+        model
+            .colors()
+            .get(model.color_index as usize)
+            .copied()
+            .unwrap_or(femtovg::Color::rgb(0, 0, 0)),
+    ));
+    state.set_hue_color(ui_color(model.hue_color()));
+    state.set_picker_color(ui_color(model.picker_color()));
+    state.set_picker_hue(model.picker_hue);
+    state.set_picker_saturation(model.picker_saturation);
+    state.set_picker_value(model.picker_value);
+    let account = &model.account;
+    let account_state = app.global::<AccountState>();
+    account_state.set_signed_in(account.session_username.is_some());
+    account_state.set_session_username(
+        account
+            .session_username
+            .as_deref()
+            .unwrap_or_default()
+            .into(),
+    );
+    account_state.set_can_sign_in(account.can_sign_in());
+    account_state.set_sign_out_warning(account.sign_out_warning);
+    account_state.set_username(handwriting_view(&account.username, false));
+    account_state.set_password(handwriting_view(&account.password, true));
+    app.global::<MaterialPalette>()
+        .set_dark_override(model.dark);
+}
 
-    fn render(&mut self, app: &App) {
-        let touch_info = app.get_touch_info();
-        if !touch_info.pressed {
-            self.prev_touch_info = touch_info;
-            return;
-        }
+fn handwriting_view(input: &handwriting::HandwritingInput, masked: bool) -> HandwritingState {
+    use handwriting::InputStatus;
 
-        let mut path = Path::new();
-        if !self.prev_touch_info.pressed {
-            path.circle(touch_info.x, touch_info.y, self.paint.line_width() / 2.0);
-
-            self.canvas.fill_path(&path, &self.paint);
+    HandwritingState {
+        ink: input.ink_path().into(),
+        text: if masked {
+            "•".repeat(input.text.chars().count()).into()
         } else {
-            path.move_to(self.prev_touch_info.x, self.prev_touch_info.y);
-            path.line_to(touch_info.x, touch_info.y);
-
-            self.canvas.stroke_path(&path, &self.paint);
-        }
-
-        self.framebuffer.bind();
-        self.canvas.flush();
-        self.framebuffer.unbind();
-
-        self.prev_touch_info = touch_info;
+            input.text.as_str().into()
+        },
+        status: match input.status {
+            InputStatus::Ready => HandwritingStatus::Ready,
+            InputStatus::Recognizing => HandwritingStatus::Recognizing,
+            InputStatus::NoText => HandwritingStatus::NoText,
+            InputStatus::Unavailable => HandwritingStatus::Unavailable,
+        },
     }
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     if cfg!(not(target_os = "linux")) {
-        slint::BackendSelector::new()
-            .require_opengl_es()
-            .select()
-            .expect("Unable to create Slint backend with OpenGL ES renderer");
+        slint::BackendSelector::new().require_opengl_es().select()?;
     }
 
-    let app = App::new().unwrap();
-    let mut drawing_context = None;
+    let app = App::new()?;
+    let model = Model::default();
+    let (sender, receiver) = mpsc::channel();
+    let ocr_results = sender.clone();
+    let ocr = ocr::OcrWorker::start(move |field, revision, result| {
+        let _ = ocr_results.send(Message::CredentialRecognized(field, revision, result));
+    })?;
+    bind_dispatch(&app, sender);
+    view(&app, &model);
+    update_status(&app);
 
-    let app_handle = app.clone_strong();
+    let runtime = Rc::new(RefCell::new(runtime::Runtime {
+        app: app.clone_strong(),
+        app_canvas: None,
+        model,
+        receiver,
+        ocr,
+        handwriting_pause: handwriting::configured_pause(),
+    }));
+
+    // Timers
+    let status_timer = slint::Timer::default();
+    let status_weak = app.as_weak();
+    status_timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_secs(30),
+        move || {
+            if let Some(app) = status_weak.upgrade() {
+                update_status(&app);
+            }
+        },
+    );
+
+    let runtime_timer = slint::Timer::default();
+    let runtime_clone = runtime.clone();
+    let mut tick = 0;
+    runtime_timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(16),
+        move || {
+            runtime_clone.borrow_mut().tick(tick);
+            tick += 1;
+        },
+    );
+
     app.window()
-        .set_rendering_notifier(move |state, graphics_api| match state {
-            slint::RenderingState::RenderingSetup => {
+        .set_rendering_notifier(move |state, graphics_api| {
+            if let slint::RenderingState::RenderingSetup = state {
                 let slint::GraphicsAPI::NativeOpenGL { get_proc_address } = graphics_api else {
-                    panic!("graphics api should be opengl");
+                    panic!("The board requires Slint's OpenGL renderer");
                 };
-                let width = app_handle.get_requested_texture_width() as u32;
-                let height = app_handle.get_requested_texture_height() as u32;
-                println!("Setting up rendering: width = {width}, height = {height}");
 
-                let context =
-                    DrawingContext::new(get_proc_address, width, height, app_handle.window());
-                let canvas_image = unsafe {
-                    BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(
-                        context.framebuffer.color.0,
-                        (width, height).into(),
-                    )
-                    .origin(slint::BorrowedOpenGLTextureOrigin::BottomLeft)
-                    .build()
-                };
-                app_handle.set_canvas_image(canvas_image);
-                drawing_context = Some(context);
+                runtime.borrow_mut().pass_proc_address(get_proc_address);
             }
-            slint::RenderingState::BeforeRendering => {
-                if let Some(drawing_context) = drawing_context.as_mut() {
-                    drawing_context.render(&app_handle);
-                    app_handle.window().request_redraw();
-                }
-            }
-            slint::RenderingState::AfterRendering => {}
-            slint::RenderingState::RenderingTeardown => {
-                drop(drawing_context.take());
-            }
-            _ => {}
-        })
-        .expect("Unable to set rendering notifier");
+        })?;
 
-    app.run().unwrap();
+    app.run()?;
+    Ok(())
 }

@@ -1,0 +1,156 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Button
+
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 100px;
+
+VerticalBox {
+
+label := Text {
+
+text: "Button not clicked";
+
+}
+
+Button {
+
+text: "Click Me";
+
+clicked => {
+
+label.text = " Button clicked";
+
+}
+
+}
+
+}
+
+}
+
+slint
+
+A simple button. Common types of buttons can also be created with StandardButton.
+
+Properties
+Section titled “Properties”
+
+checkable
+Section titled “checkable”
+
+booldefault: false
+
+Shows whether the button can be checked or not. This enables the checked property to possibly become true.
+
+Button {
+
+text: "Checkable Button";
+
+checkable: true;
+
+}
+
+slint
+
+checked
+Section titled “checked”
+
+bool(in-out)default: false
+
+Shows whether the button is checked or not. Needs checkable to be true to work.
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+Defaults to true. When false, the button cannot be pressed.
+
+has-focus
+Section titled “has-focus”
+
+bool(out)
+
+Set to true when the button has keyboard focus
+
+icon
+Section titled “icon”
+
+imagedefault: the empty image
+
+The image to show in the button. Note that not all styles support drawing icons.
+
+icon-size
+Section titled “icon-size”
+
+lengthdefault: 0px
+
+The size of the icon shown in the button. The default value depends on the style. The button will grow if needed to accommodate for large icon sizes.
+
+pressed
+Section titled “pressed”
+
+bool(out)
+
+Set to true when the button is pressed.
+
+text
+Section titled “text”
+
+stringdefault: ""
+
+The text written in the button.
+
+Button {
+
+text: "Button with text";
+
+}
+
+slint
+
+primary
+Section titled “primary”
+
+booldefault: false
+
+If set to true the button is displayed with the primary accent color.
+
+colorize-icon
+Section titled “colorize-icon”
+
+booldefault: false
+
+If set to true, the icon will be colorized to the same color as the Button’s text color.
+
+Callbacks
+Section titled “Callbacks”
+
+clicked()
+Section titled “clicked()”
+
+Invoked when clicked: A finger or the left mouse button is pressed, then released on this element.
+
+Button {
+
+text: "Click me";
+
+clicked() => {
+
+debug("Button clicked");
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

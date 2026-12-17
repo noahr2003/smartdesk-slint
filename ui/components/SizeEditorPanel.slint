@@ -1,0 +1,65 @@
+import { AppState, MessageDispatch, UiPalette } from "../state.slint";
+
+export component SizeEditorPanel inherits Rectangle {
+    width: 240px; height: 130px;
+    background: UiPalette.panel;
+    border-width: 1px;
+    border-color: UiPalette.panel-border;
+    drop-shadow-offset-y: 10px;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: #00000035;
+    TouchArea { clicked => { } }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        Text {
+            text: AppState.size-editor-label;
+            font-size: 12px;
+            color: UiPalette.bottom-muted;
+        }
+        Rectangle {
+            height: 38px;
+            background: transparent;
+            slider := Rectangle {
+                y: (parent.height - self.height) / 2;
+                width: parent.width;
+                height: 5px;
+                background: UiPalette.chip-border;
+                Rectangle {
+                    x: 0;
+                    width: AppState.size-editor-fraction * parent.width;
+                    height: parent.height;
+                    background: UiPalette.active-border;
+                }
+                Rectangle {
+                    x: AppState.size-editor-fraction * parent.width - self.width / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 18px; height: 18px;
+                    background: white;
+                    border-width: 2px; border-color: UiPalette.active-border;
+                }
+            }
+            TouchArea {
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down || (event.kind == PointerEventKind.move && self.pressed) {
+                        MessageDispatch.set-size-normalized(self.mouse-x / slider.width);
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            Text {
+                text: AppState.size-min-label;
+                color: UiPalette.bottom-muted;
+                font-size: 11px;
+            }
+            Rectangle { horizontal-stretch: 1; background: transparent; }
+            Text {
+                text: AppState.size-max-label;
+                color: UiPalette.bottom-muted;
+                font-size: 11px;
+            }
+        }
+    }
+}

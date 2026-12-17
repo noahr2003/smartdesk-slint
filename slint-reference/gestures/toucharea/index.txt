@@ -1,0 +1,218 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+TouchArea
+
+Use TouchArea to control what happens when the region it covers is touched or interacted with
+using the mouse.
+
+When not part of a layout, its width or height default to 100% of the parent element.
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 100px;
+
+area := TouchArea {
+
+width: parent.width;
+
+height: parent.height;
+
+clicked => {
+
+rect2.background = #ff0;
+
+}
+
+}
+
+Rectangle {
+
+x:0;
+
+width: parent.width / 2;
+
+height: parent.height;
+
+background: area.pressed ? blue: red;
+
+}
+
+rect2 := Rectangle {
+
+x: parent.width / 2;
+
+width: parent.width / 2;
+
+height: parent.height;
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+When disabled, the TouchArea doesn’t recognize any touch or mouse events and they are
+passed through to elements underneath.
+
+import { Button, CheckBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px; height: 100px;
+
+VerticalLayout {
+
+Rectangle {
+
+Button {
+
+text: "Try to press me";
+
+}
+
+TouchArea {
+
+enabled: event-blocker.checked;
+
+}
+
+}
+
+event-blocker := CheckBox {
+
+text: "Block Access";
+
+}
+
+}
+
+}
+
+slint
+
+has-hover
+Section titled “has-hover”
+
+bool(out)
+
+Set to true when the mouse is over the TouchArea area.
+
+mouse-cursor
+Section titled “mouse-cursor”
+
+MouseCursordefault: default
+
+The mouse cursor when the mouse is hovering the TouchArea.
+
+mouse-x
+Section titled “mouse-x”
+
+length(out)
+
+Set by the TouchArea to the position of the mouse within it.
+
+mouse-y
+Section titled “mouse-y”
+
+length(out)
+
+Set by the TouchArea to the position of the mouse within it.
+
+pressed-x
+Section titled “pressed-x”
+
+length(out)
+
+Set by the TouchArea to the position of the mouse at the moment it was last pressed.
+
+pressed-y
+Section titled “pressed-y”
+
+length(out)
+
+Set by the TouchArea to the position of the mouse at the moment it was last pressed.
+
+pressed
+Section titled “pressed”
+
+bool(out)
+
+Set to true by the TouchArea when the mouse is pressed over it.
+
+Callbacks
+Section titled “Callbacks”
+
+clicked()
+Section titled “clicked()”
+
+Invoked when clicked: A finger or the left mouse button is pressed, then released on this element.
+
+double-clicked()
+Section titled “double-clicked()”
+
+Invoked when double-clicked. The left mouse button is pressed and released twice on this element in a short
+period of time, or the same is done with a finger. The clicked() callbacks will be triggered before the double-clicked() callback is triggered.
+
+moved()
+Section titled “moved()”
+
+The mouse or finger has been moved. This will only be called if the mouse is also pressed or the finger continues to touch
+the display. See also pointer-event(PointerEvent).
+
+pointer-event(event: PointerEvent)
+Section titled “pointer-event(event: PointerEvent)”
+
+PointerEvent
+
+Represents a Pointer event sent by the windowing system.
+This structure is passed to the pointer-event callback of the TouchArea element.
+
+button (PointerEventButton): The button that was pressed or released
+
+kind (PointerEventKind): The kind of the event
+
+modifiers (KeyboardModifiers): The keyboard modifiers pressed during the event
+
+touch-finger-id (int): The unique ID of the touch point, indicating the finger ID. 0 means it’s not a touch event (e.g., mouse).
+
+scroll-event(event: PointerScrollEvent) -> EventResult
+Section titled “scroll-event(event: PointerScrollEvent) -> EventResult”
+
+Invoked when the mouse wheel was rotated or another scroll gesture was made.
+The PointerScrollEvent argument contains information about how much to scroll in what direction.
+
+PointerScrollEvent
+
+Represents a Pointer scroll (or wheel) event sent by the windowing system.
+This structure is passed to the scroll-event callback of the TouchArea element.
+
+delta-x (length): The amount of pixel in the horizontal direction
+
+delta-y (length): The amount of pixel in the vertical direction
+
+modifiers (KeyboardModifiers): The keyboard modifiers pressed during the event
+
+The returned EventResultindicates whether to accept or ignore the event. Ignored events are
+forwarded to the parent element.
+
+EventResult
+
+This enum describes whether an event was rejected or accepted by an event handler.
+
+reject: The event is rejected by this event handler and may then be handled by the parent item
+
+accept: The event is accepted and won’t be processed further
+
+© 2026 SixtyFPS GmbH

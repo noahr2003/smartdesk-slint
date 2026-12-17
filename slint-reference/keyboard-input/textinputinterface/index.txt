@@ -1,0 +1,48 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+TextInputInterface
+
+import { LineEdit } from "std-widgets.slint";
+
+component VKB {
+
+Rectangle { background: yellow; }
+
+}
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 100px;
+
+VerticalLayout {
+
+LineEdit {}
+
+FocusScope {}
+
+if TextInputInterface.text-input-focused: VKB {}
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+The TextInputInterface.text-input-focused property can be used to find out if a TextInput element has the focus.
+If you’re implementing your own virtual keyboard, this property is an indicator whether the virtual keyboard should be shown or hidden.
+
+text-input-focused
+Section titled “text-input-focused”
+
+booldefault: false
+
+True if an TextInput element has the focus; false otherwise.
+
+© 2026 SixtyFPS GmbH

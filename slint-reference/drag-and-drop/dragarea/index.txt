@@ -1,0 +1,106 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+DragArea
+
+Use DragArea to make any part of the UI draggable.
+A drag starts when the user presses the mouse inside the area and moves past a small threshold,
+and the value bound to data becomes the drag payload delivered to a DropArea.
+A click doesn’t start a drag, so child elements like TouchArea stay interactive.
+
+The payload is a data-transfer value, which abstracts over the file-type transfer mechanisms supported by each platform.
+data-transfer values are opaque in Slint code:
+construct and read them via callbacks implemented in the host language.
+
+The source declares which actions it permits via allow-copy, allow-move, and allow-link.
+At least one must be set to true; a DragArea that permits no action never starts a drag.
+When no modifier key is pressed, the proposed action is the first allowed of move, copy, link;
+modifier keys request a specific action (Ctrl -> copy, Shift -> move, Ctrl+Shift -> link).
+The target picks the final action from this set in its can-drop callback. Once a drop completes
+(or the drag is cancelled), drag-finished(action) fires so a “move” source can remove the original data.
+
+See DragAndDrop for a usage guide and a complete example.
+
+Properties
+Section titled “Properties”
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+Set to false to stop the DragArea from starting drags.
+Events still reach the child elements.
+
+data
+Section titled “data”
+
+data-transferdefault: an empty data-transfer
+
+The payload that’s transferred to a DropArea when a drop happens.
+
+drag-image
+Section titled “drag-image”
+
+imagedefault: the empty image
+
+Bitmap drawn under the cursor while a drag is in flight.
+When unset (the default empty image), no overlay is drawn.
+
+drag-image-offset-x
+Section titled “drag-image-offset-x”
+
+intdefault: 0
+
+Horizontal hot spot within drag-image that aligns with the cursor, in image pixel coordinates.
+0 puts the image’s left edge at the cursor; following HTML5’s setDragImage(image, x, y) convention.
+
+drag-image-offset-y
+Section titled “drag-image-offset-y”
+
+intdefault: 0
+
+Vertical hot spot within drag-image that aligns with the cursor, in image pixel coordinates.
+0 puts the image’s top edge at the cursor.
+
+allow-copy
+Section titled “allow-copy”
+
+booldefault: false
+
+Whether the source allows the drop to copy the data. The source retains the data.
+
+allow-move
+Section titled “allow-move”
+
+booldefault: false
+
+Whether the source allows the drop to move the data. The source should remove the
+original from its model in the drag-finished callback when the action is move.
+
+allow-link
+Section titled “allow-link”
+
+booldefault: false
+
+Whether the source allows the drop to link to the data. Neither side gives up ownership.
+
+dragging
+Section titled “dragging”
+
+bool(out)
+
+true once the press has crossed the drag threshold and a drag is in flight,
+false once the drop completes or the drag is cancelled.
+
+Callbacks
+Section titled “Callbacks”
+
+drag-finished(action: DragAction)
+Section titled “drag-finished(action: DragAction)”
+
+Fires when the drag ends: with the chosen action on a successful drop, or with
+DragAction.none if the drag was cancelled.
+
+© 2026 SixtyFPS GmbH

@@ -1,0 +1,59 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+GroupBox
+
+import { GroupBox , VerticalBox, CheckBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 100px;
+
+GroupBox {
+
+title: "Groceries";
+
+VerticalLayout {
+
+CheckBox { text: "Bread"; checked: true ;}
+
+CheckBox { text: "Fruits"; }
+
+}
+
+}
+
+}
+
+slint
+
+A GroupBox is a container that groups its children together under a common title.
+
+Properties
+Section titled “Properties”
+
+content-padding
+Section titled “content-padding”
+
+lengthdefault: Depends on the style
+
+The padding within the layout of the content as a whole. This single value is applied to all sides.
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+When false, the groupbox can’t be interacted with
+
+title
+Section titled “title”
+
+stringdefault: ""
+
+A text written as the title of the group box.
+
+© 2026 SixtyFPS GmbH

@@ -1,0 +1,119 @@
+export enum AppTab { home, board }
+export enum BoardTool { pen, eraser, highlighter, arrow }
+export enum StrokeSize { small, medium, large }
+export enum PointerPhase { down, move, up, cancel }
+export enum CredentialField { username, password }
+export enum HandwritingStatus { ready, recognizing, no-text, unavailable }
+
+export struct HandwritingState {
+    ink: string,
+    text: string,
+    status: HandwritingStatus,
+}
+
+export struct EraserPreview {
+    x: float,
+    y: float,
+    diameter: float,
+}
+
+export global AccountState {
+    in property <HandwritingState> username;
+    in property <HandwritingState> password;
+    in property <bool> signed-in;
+    in property <string> session-username;
+    in property <bool> can-sign-in;
+    in property <bool> sign-out-warning;
+}
+
+export global AppState {
+    in property <AppTab> tab: AppTab.home;
+    in property <BoardTool> tool: BoardTool.pen;
+    in property <int> color-index: 1;
+    in property <StrokeSize> size-index: StrokeSize.medium;
+    in property <float> size-small: 0.3;
+    in property <float> size-medium: 0.9;
+    in property <float> size-large: 1.5;
+    in property <bool> size-editor-open: false;
+    in property <float> size-editor-fraction: 0;
+    in property <string> size-editor-label: "";
+    in property <string> size-min-label: "";
+    in property <string> size-max-label: "";
+    in property <bool> dark: false;
+    in property <bool> finger-mode: false;
+    in property <EraserPreview> eraser-preview;
+    in property <bool> nav-visible: true;
+    in property <bool> picker-open: false;
+    in property <bool> can-undo: false;
+    in property <bool> can-redo: false;
+    in property <[color]> colors: [];
+    in property <color> selected-color: #000000;
+    in property <color> hue-color: #ff0000;
+    in property <color> picker-color: #ff0000;
+    in property <float> picker-hue: 0;
+    in property <float> picker-saturation: 1;
+    in property <float> picker-value: 1;
+    in property <string> time-label: "";
+    in property <string> date-label: "";
+    in property <string> battery-label: "--%";
+    in property <float> battery-level: 0;
+}
+
+export global UiPalette {
+    out property <color> shell: AppState.dark ? #151515 : #ebebeb;
+    out property <color> workspace: AppState.dark ? #202020 : #d2d2d2;
+    out property <color> canvas: AppState.dark ? #ededed : #fcfcfc;
+    out property <color> top: AppState.dark ? #1b1b1b : #242424;
+    out property <color> top-foreground: #f3f3f3;
+    out property <color> top-button: AppState.dark ? #ffffff0f : #ffffff12;
+    out property <color> bottom: AppState.dark ? #292929 : #f1f1f1;
+    out property <color> bottom-foreground: AppState.dark ? #f0f0f0 : #262626;
+    out property <color> bottom-muted: AppState.dark ? #ffffffc7 : #262626b8;
+    out property <color> chip: AppState.dark ? #ffffff0f : #ffffffc7;
+    out property <color> chip-border: AppState.dark ? #ffffff1a : #2929291f;
+    out property <color> chip-active: AppState.dark ? #666666 : #e2e2e2;
+    out property <color> active: AppState.dark ? #555555 : #e0e0e0;
+    out property <color> active-border: AppState.dark ? #d1d1d1 : #b0b0b0;
+    out property <color> panel: AppState.dark ? #242424 : #fafafa;
+    out property <color> panel-border: AppState.dark ? #494949 : #cdcdcd;
+}
+
+export global UiMetrics {
+    out property <length> status-height: 42px;
+    out property <length> toolbar-action-height: 60px;
+    out property <length> toolbar-options-height: 64px;
+    out property <length> toolbar-height: toolbar-action-height + toolbar-options-height;
+    out property <length> floating-margin: 16px;
+}
+
+export global MessageDispatch {
+    callback select-tab(AppTab);
+    callback select-tool(BoardTool);
+    callback select-color(int);
+    callback select-size(StrokeSize);
+    callback open-size-editor(StrokeSize);
+    callback close-size-editor();
+    callback set-size-normalized(float);
+    callback toggle-theme();
+    callback toggle-finger-mode();
+    callback show-navigation();
+    callback toggle-color-picker();
+    callback set-picker-hue(float);
+    callback set-picker-sv(float, float);
+    callback add-color();
+    callback create-view();
+    callback open-view(float, float);
+    callback pointer(PointerPhase, int, float, float);
+    callback pinch-start(float, float);
+    callback pinch-update(float, float, float);
+    callback pinch-end();
+    callback wheel(float, float, float);
+    callback undo();
+    callback redo();
+    callback credential-pointer(CredentialField, PointerPhase, int, float, float);
+    callback clear-credential(CredentialField);
+    callback sign-in();
+    callback sign-out();
+    callback cancel-sign-out();
+    callback clear-and-sign-out();
+}

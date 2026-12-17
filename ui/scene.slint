@@ -1,60 +1,92 @@
-import {
-    ScrollView,
-    Button,
-    CheckBox,
-    SpinBox,
-    Slider,
-    GroupBox,
-    LineEdit,
-    StandardListView,
-    ComboBox,
-    HorizontalBox,
-    VerticalBox,
-    GridBox,
-    TabWidget,
-    TextEdit,
-} from "std-widgets.slint";
+import { MaterialPalette } from "@material";
+import { AccountState, AppState, AppTab, MessageDispatch, UiMetrics, UiPalette } from "state.slint";
+import { BoardToolbar } from "components/BoardToolbar.slint";
+import { BoardSurface } from "components/BoardSurface.slint";
+import { ColorPickerPanel } from "components/ColorPickerPanel.slint";
+import { FloatingNavigation } from "components/FloatingNavigation.slint";
+import { StatusBar } from "components/StatusBar.slint";
+import { SizeEditorPanel } from "components/SizeEditorPanel.slint";
+import { HomeScreen } from "components/HomeScreen.slint";
+import { SignOutWarning } from "components/SignOutWarning.slint";
 
-export struct TouchInfo {
-    pressed: bool,
-    x: float, // screen coordinates
-    y: float, // screen coordinates
-}
+export { AppState, AppTab, BoardTool, StrokeSize, PointerPhase, MessageDispatch, UiMetrics, UiPalette, EraserPreview } from "state.slint";
+export { AccountState, CredentialField, HandwritingState, HandwritingStatus } from "state.slint";
+export { MaterialPalette } from "@material";
 
 export component App inherits Window {
     title: "Smartdesk";
-    out property <TouchInfo> touch_info: {
-        pressed: touch.pressed,
-        x: (touch.mouse-x + touch.absolute-position.x) / 1phx,
-        y: (touch.mouse-y + touch.absolute-position.y) / 1phx
-    };
-    in property <image> canvas_image <=> image.source;
-    out property <int> requested-texture-width: image.width / 1phx;
-    out property <int> requested-texture-height: image.height / 1phx;
-
-    background: #2d2d2d;
+    width: 1180px;
+    height: 760px;
+    background: UiPalette.shell;
+    in property <image> canvas-image <=> board-surface.canvas-image;
+    out property <int> requested-texture-width: board-surface.texture-width;
+    out property <int> requested-texture-height: board-surface.texture-height;
 
     VerticalLayout {
+        spacing: 0px;
+        StatusBar { }
+        if AppState.tab == AppTab.board : BoardToolbar { }
         Rectangle {
-            height: 10%;
-            background: #1b1b1f9d;
-            VerticalBox {
-                y: 0;
-                alignment: center;
-                spacing: 15px;
+            vertical-stretch: 1;
+            board-surface := BoardSurface {
+                visible: AppState.tab == AppTab.board;
+            }
+            if AppState.tab == AppTab.home : HomeScreen {}
+        }
+    }
 
-                Text {
-                    text: "Taskbar";
-                    wrap: word-wrap;
-                    font-size: 23px;
-                    color: white;
-                    horizontal-alignment: center;
+    if AppState.tab == AppTab.board && AppState.picker-open : TouchArea {
+        clicked => { MessageDispatch.toggle-color-picker(); }
+    }
+    if AppState.tab == AppTab.board && AppState.size-editor-open : TouchArea {
+        clicked => { MessageDispatch.close-size-editor(); }
+    }
+    if AppState.tab == AppTab.board && AppState.picker-open : ColorPickerPanel {
+        x: parent.width - self.width - 24px;
+        y: UiMetrics.status-height + UiMetrics.toolbar-height + 4px;
+    }
+    if AppState.tab == AppTab.board && AppState.size-editor-open : SizeEditorPanel {
+        x: parent.width - self.width - 300px;
+        y: UiMetrics.status-height + UiMetrics.toolbar-height + 4px;
+    }
+
+    FloatingNavigation {
+        x: (parent.width - self.width) / 2;
+        y: AppState.nav-visible
+            ? parent.height - self.height - UiMetrics.floating-margin
+            : parent.height + UiMetrics.floating-margin;
+        animate y { duration: 200ms; easing: ease-in-out; }
+    }
+    Rectangle {
+        x: parent.width - self.width - UiMetrics.floating-margin;
+        y: AppState.nav-visible
+            ? parent.height + UiMetrics.floating-margin
+            : parent.height - self.height - UiMetrics.floating-margin;
+        animate y { duration: 200ms; easing: ease-in-out; }
+        width: 40px; height: 40px;
+        background: #000000;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-blur: 20px;
+        drop-shadow-color: #00000040;
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                alignment: center;
+                Image {
+                    source: @image-url("../assets/icons/chevron-up.svg");
+                    width: 20px; height: 20px;
+                    colorize: white;
                 }
             }
         }
-
-        image := Image {
-            touch := TouchArea { }
+        TouchArea {
+            enabled: !AppState.nav-visible;
+            clicked => { MessageDispatch.show-navigation(); }
         }
+    }
+
+    if AccountState.sign-out-warning : SignOutWarning {
+        width: parent.width;
+        height: parent.height;
     }
 }

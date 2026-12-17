@@ -1,0 +1,86 @@
+import { FilledButton, TextButton } from "@material";
+import { AppState, MessageDispatch, UiPalette } from "../state.slint";
+
+export component ColorPickerPanel inherits Rectangle {
+    width: 380px;
+    height: 292px;
+    background: UiPalette.panel;
+    border-width: 1px;
+    border-color: UiPalette.panel-border;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000035;
+    TouchArea { clicked => { } }
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+        HorizontalLayout {
+            height: 210px;
+            spacing: 14px;
+            sv := Rectangle {
+                horizontal-stretch: 1;
+                background: @linear-gradient(90deg, white 0%, AppState.hue-color 100%);
+                Rectangle {
+                    width: parent.width;
+                    height: parent.height;
+                    background: @linear-gradient(0deg, black 0%, transparent 100%);
+                }
+                Rectangle {
+                    x: AppState.picker-saturation * (parent.width - self.width);
+                    y: (1 - AppState.picker-value) * (parent.height - self.height);
+                    width: 16px;
+                    height: 16px;
+                    background: AppState.picker-color;
+                    border-width: 2px;
+                    border-color: white;
+                }
+                TouchArea {
+                    pointer-event(event) => {
+                        if event.kind == PointerEventKind.down || (event.kind == PointerEventKind.move && self.pressed) {
+                            MessageDispatch.set-picker-sv(self.mouse-x / self.width, 1 - self.mouse-y / self.height);
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                width: 22px;
+                Image {
+                    source: @image-url("../../assets/hue-map.png");
+                    image-fit: fill;
+                    width: parent.width;
+                    height: parent.height;
+                }
+                Rectangle {
+                    x: -4px;
+                    y: (1 - AppState.picker-hue) * (parent.height - self.height);
+                    width: parent.width + 8px;
+                    height: 7px;
+                    background: transparent;
+                    border-width: 2px;
+                    border-color: white;
+                }
+                TouchArea {
+                    pointer-event(event) => {
+                        if event.kind == PointerEventKind.down || (event.kind == PointerEventKind.move && self.pressed) {
+                            MessageDispatch.set-picker-hue(1 - self.mouse-y / self.height);
+                        }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            height: 40px;
+            alignment: end;
+            spacing: 8px;
+            TextButton {
+                text: "Cancel";
+                clicked => { MessageDispatch.toggle-color-picker(); }
+            }
+            FilledButton {
+                text: "Add";
+                clicked => { MessageDispatch.add-color(); }
+            }
+        }
+    }
+}

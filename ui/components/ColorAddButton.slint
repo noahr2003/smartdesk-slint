@@ -1,0 +1,23 @@
+import { UiPalette } from "../state.slint";
+
+export component ColorAddButton inherits Rectangle {
+    callback clicked();
+    width: 36px;
+    height: 36px;
+    border-radius: self.width / 2;
+    background: UiPalette.chip;
+    border-width: 1px;
+    border-color: UiPalette.chip-border;
+
+    HorizontalLayout {
+        alignment: center;
+        cross-axis-alignment: center;
+        Image {
+            source: @image-url("../../assets/icons/plus.svg");
+            width: 17px;
+            height: 17px;
+            colorize: UiPalette.bottom-muted;
+        }
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}

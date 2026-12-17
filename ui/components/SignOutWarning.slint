@@ -1,0 +1,43 @@
+import { FilledButton, Modal, TextButton } from "@material";
+import { MessageDispatch, UiPalette } from "../state.slint";
+
+export component SignOutWarning inherits Modal {
+    clicked => { MessageDispatch.cancel-sign-out(); }
+
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: min(parent.width - 32px, 400px);
+        height: content.min-height;
+        background: UiPalette.panel;
+        border-width: 1px;
+        border-color: UiPalette.panel-border;
+
+        TouchArea {}
+
+        content := VerticalLayout {
+            padding: 24px;
+            spacing: 12px;
+            Text {
+                text: "Sign out?";
+                font-size: 23px;
+                font-weight: 600;
+                color: UiPalette.bottom-foreground;
+            }
+            Text {
+                text: "The board has unsaved work. Clearing it will discard that work and sign you out. Saving is unavailable.";
+                wrap: word-wrap;
+                color: UiPalette.bottom-muted;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                TextButton { text: "Save"; enabled: false; }
+                FilledButton {
+                    text: "Clear";
+                    clicked => { MessageDispatch.clear-and-sign-out(); }
+                }
+            }
+        }
+    }
+}

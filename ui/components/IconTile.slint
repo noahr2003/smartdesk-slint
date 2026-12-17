@@ -1,0 +1,32 @@
+import { UiPalette } from "../state.slint";
+
+export component IconTile inherits Rectangle {
+    in property <image> icon;
+    in property <bool> selected: false;
+    in property <bool> enabled: true;
+    in property <bool> top-style: false;
+    in property <string> label: "";
+    callback clicked();
+    width: top-style ? 44px : 40px;
+    height: top-style ? 44px : 40px;
+    border-radius: top-style ? 17px : 16px;
+    background: top-style ? UiPalette.top-button : selected ? UiPalette.chip-active : UiPalette.chip;
+    border-width: 1px;
+    border-color: top-style ? #ffffff2b : selected ? UiPalette.active-border : UiPalette.chip-border;
+    opacity: enabled ? 1 : 0.4;
+    accessible-role: button;
+    accessible-label: label;
+    HorizontalLayout {
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: root.top-style ? UiPalette.top-foreground : root.selected ? UiPalette.bottom-foreground : UiPalette.bottom-muted;
+            }
+        }
+    }
+    TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}

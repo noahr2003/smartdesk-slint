@@ -1,0 +1,164 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Slider
+
+import { Slider, VerticalBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 40px;
+
+VerticalBox {
+
+alignment: center;
+
+Slider {
+
+value: 42;
+
+}
+
+}
+
+}
+
+slint
+
+Properties
+Section titled “Properties”
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+You can’t interact with the slider if enabled is false.
+
+has-focus
+Section titled “has-focus”
+
+bool(out)
+
+Set to true when the slider currently has the focus
+
+value
+Section titled “value”
+
+float(in-out)default: 0
+
+The value. Defaults to the minimum.
+
+Slider {
+
+value: 50;
+
+}
+
+slint
+
+step
+Section titled “step”
+
+floatdefault: 1
+
+The change step when pressing arrow key.
+
+Slider {
+
+step: 1;
+
+}
+
+slint
+
+minimum
+Section titled “minimum”
+
+floatdefault: 0
+
+The minimum value.
+
+Slider {
+
+minimum: 10;
+
+value: 11;
+
+}
+
+slint
+
+maximum
+Section titled “maximum”
+
+floatdefault: 100
+
+The maximum value.
+
+Slider {
+
+maximum: 10;
+
+value: 9;
+
+}
+
+slint
+
+orientation
+Section titled “orientation”
+
+enum Orientationdefault: horizontal
+
+Describes the orientation of the Slider, vertical or horizontal.
+
+Orientation
+
+Represents the orientation of an element or widget such as the Slider.
+
+horizontal: Element is oriented horizontally.
+
+vertical: Element is oriented vertically.
+
+Callbacks
+Section titled “Callbacks”
+
+changed(float)
+Section titled “changed(float)”
+
+The value was changed
+
+Slider {
+
+changed(value) => {
+
+debug("New value: ", value);
+
+}
+
+}
+
+slint
+
+released(float)
+Section titled “released(float)”
+
+Invoked when the user completed changing the slider’s value, i.e. when the press on the knob was released or the arrow keys lifted.
+
+Slider {
+
+released(position) => {
+
+debug("Released at position: ", position);
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

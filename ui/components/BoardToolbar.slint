@@ -1,0 +1,126 @@
+import { FilledButton } from "@material";
+import { AppState, BoardTool, MessageDispatch, StrokeSize, UiMetrics, UiPalette } from "../state.slint";
+import { ColorAddButton } from "ColorAddButton.slint";
+import { ColorSwatch } from "ColorSwatch.slint";
+import { IconTile } from "IconTile.slint";
+import { SizeChip } from "SizeChip.slint";
+
+export component BoardToolbar inherits Rectangle {
+    height: UiMetrics.toolbar-height;
+    background: UiPalette.bottom;
+
+    VerticalLayout {
+        spacing: 0px;
+
+        Rectangle {
+            height: UiMetrics.toolbar-action-height;
+            background: UiPalette.top;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 8px;
+                FilledButton {
+                    height: 44px;
+                    corner-radius: self.height / 2;
+                    text: "Create view";
+                    fill-color: UiPalette.top-button;
+                    text-color: UiPalette.top-foreground;
+                    clicked => { MessageDispatch.create-view(); }
+                }
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+                IconTile {
+                    top-style: true;
+                    icon: AppState.finger-mode ? @image-url("../../assets/icons/hand.svg") : @image-url("../../assets/icons/pen-line.svg");
+                    label: "Pen or finger mode";
+                    clicked => { MessageDispatch.toggle-finger-mode(); }
+                }
+                IconTile {
+                    top-style: true;
+                    icon: @image-url("../../assets/undo-left.svg");
+                    enabled: AppState.can-undo;
+                    label: "Undo";
+                    clicked => { MessageDispatch.undo(); }
+                }
+                IconTile {
+                    top-style: true;
+                    icon: @image-url("../../assets/undo.svg");
+                    enabled: AppState.can-redo;
+                    label: "Redo";
+                    clicked => { MessageDispatch.redo(); }
+                }
+            }
+        }
+
+        Rectangle {
+            height: UiMetrics.toolbar-options-height;
+            background: UiPalette.bottom;
+            HorizontalLayout {
+                padding-left: 28px;
+                padding-right: 28px;
+                spacing: 8px;
+                cross-axis-alignment: center;
+                IconTile {
+                    icon: @image-url("../../assets/icons/pen-line.svg");
+                    selected: AppState.tool == BoardTool.pen;
+                    label: "Pen";
+                    clicked => { MessageDispatch.select-tool(BoardTool.pen); }
+                }
+                IconTile {
+                    icon: @image-url("../../assets/icons/eraser.svg");
+                    selected: AppState.tool == BoardTool.eraser;
+                    label: "Eraser";
+                    clicked => { MessageDispatch.select-tool(BoardTool.eraser); }
+                }
+                IconTile {
+                    icon: @image-url("../../assets/icons/highlighter.svg");
+                    selected: AppState.tool == BoardTool.highlighter;
+                    label: "Highlighter";
+                    clicked => { MessageDispatch.select-tool(BoardTool.highlighter); }
+                }
+                IconTile { icon: @image-url("../../assets/icons/lasso-select.svg"); enabled: false; label: "Lasso"; }
+                Rectangle { width: 1px; height: 32px; background: UiPalette.chip-border; }
+                IconTile {
+                    icon: @image-url("../../assets/icons/arrow-up-right.svg");
+                    selected: AppState.tool == BoardTool.arrow;
+                    label: "Arrow";
+                    clicked => { MessageDispatch.select-tool(BoardTool.arrow); }
+                }
+                IconTile { icon: @image-url("../../assets/icons/sticky-note.svg"); enabled: false; label: "Sticky note"; }
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+
+                Rectangle { width: 1px; height: 32px; background: UiPalette.chip-border; }
+                SizeChip {
+                    index: StrokeSize.small;
+                    mm: AppState.size-small;
+                    clicked => { MessageDispatch.select-size(StrokeSize.small); }
+                    double-clicked => { if AppState.tool != BoardTool.eraser { MessageDispatch.open-size-editor(StrokeSize.small); } }
+                }
+                SizeChip {
+                    index: StrokeSize.medium;
+                    mm: AppState.size-medium;
+                    clicked => { MessageDispatch.select-size(StrokeSize.medium); }
+                    double-clicked => { if AppState.tool != BoardTool.eraser { MessageDispatch.open-size-editor(StrokeSize.medium); } }
+                }
+                SizeChip {
+                    index: StrokeSize.large;
+                    mm: AppState.size-large;
+                    clicked => { MessageDispatch.select-size(StrokeSize.large); }
+                    double-clicked => { if AppState.tool != BoardTool.eraser { MessageDispatch.open-size-editor(StrokeSize.large); } }
+                }
+                if AppState.tool != BoardTool.eraser : Rectangle {
+                    width: 1px; height: 32px; background: UiPalette.chip-border;
+                }
+                if AppState.tool != BoardTool.eraser : HorizontalLayout {
+                    cross-axis-alignment: center;
+                    spacing: 4px;
+                    for swatch[index] in AppState.colors : ColorSwatch {
+                        swatch-color: swatch;
+                        selected: AppState.color-index == index;
+                        clicked => { MessageDispatch.select-color(index); }
+                    }
+                    ColorAddButton { clicked => { MessageDispatch.toggle-color-picker(); } }
+                }
+            }
+        }
+    }
+}

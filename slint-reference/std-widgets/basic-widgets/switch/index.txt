@@ -1,0 +1,98 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+Switch
+
+import { Switch } from "std-widgets.slint";
+
+export component Example inherits Window {
+
+width: 200px;
+
+height: 40px;
+
+Switch {
+
+text: "Hello World";
+
+}
+
+}
+
+slint
+
+A Switch is a representation of a physical switch that allows users to turn things on or off. Consider using a CheckBox instead if you want the user to select or deselect values, for example in a list with multiple options.
+
+Properties
+Section titled “Properties”
+
+checked
+Section titled “checked”
+
+bool(in-out)default: false
+
+Whether the switch is checked or not.
+
+Switch {
+
+text: self.checked ? "Checked" : "Not checked";
+
+checked: true;
+
+}
+
+slint
+
+enabled
+Section titled “enabled”
+
+booldefault: true
+
+When false, the switch can’t be pressed
+
+has-focus
+Section titled “has-focus”
+
+bool(out)
+
+Set to true when the switch has keyboard focus
+
+text
+Section titled “text”
+
+stringdefault: ""
+
+The text written next to the switch.
+
+Switch {
+
+text: "Switch with text";
+
+}
+
+slint
+
+Callbacks
+Section titled “Callbacks”
+
+toggled()
+Section titled “toggled()”
+
+The switch value changed
+
+Switch {
+
+text: "Switch";
+
+toggled() => {
+
+debug("Switch checked: ", self.checked);
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH

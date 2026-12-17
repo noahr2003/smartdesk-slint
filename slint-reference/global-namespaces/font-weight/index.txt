@@ -1,0 +1,51 @@
+This is the unreleased documentation for the next version of Slint. Switch to the latest released version.
+
+You are viewing contents of an older version. Switch to the latest released version.
+
+FontWeight
+
+The FontWeight namespace contains constants for various font weights, following the CSS specification.
+
+Constants
+Section titled “Constants”
+
+The following constants are available in the FontWeight namespace. They are all unitless float values.
+
+NameValueDescription
+
+thin100Thin
+
+extra-light200Extra Light
+
+light300Light
+
+normal400Normal
+
+medium500Medium
+
+semi-bold600Semi Bold
+
+bold700Bold
+
+extra-bold800Extra Bold
+
+black900Black
+
+Example
+Section titled “Example”
+
+export component Example inherits Window {
+
+Text {
+
+text: "Hello World";
+
+font-weight: FontWeight.bold;
+
+}
+
+}
+
+slint
+
+© 2026 SixtyFPS GmbH
